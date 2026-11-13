@@ -13,6 +13,7 @@ pub use self::{
     permissions::*,
     photo::*,
     sender_chat::*,
+    share_theme::*,
     sticker_set::*,
 };
 use crate::{
@@ -32,6 +33,7 @@ mod message;
 mod permissions;
 mod photo;
 mod sender_chat;
+mod share_theme;
 mod sticker_set;
 
 /// Represents a chat.

@@ -12,6 +12,7 @@ use crate::types::{
     ChatLocation,
     ChatPermissions,
     ChatPhoto,
+    ChatShareTheme,
     Community,
     Integer,
     Message,
@@ -77,6 +78,10 @@ pub struct ChatFullInfo {
 
     /// The list of all active chat usernames; for private chats, supergroups and channels.
     pub active_usernames: Option<Vec<String>>,
+    /// For private chats, supergroups and channels,
+    /// the theme of the screen for sharing a link to the user or the chat;
+    /// omitted if the default theme is used.
+    pub share_theme: Option<ChatShareTheme>,
     /// Username, for private chats, supergroups and channels.
     pub username: Option<String>,
 

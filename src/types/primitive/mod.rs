@@ -29,6 +29,44 @@ pub struct AreaPosition {
     pub y_percentage: Float,
 }
 
+/// Describes an emoji.
+#[derive(Clone, Debug, Deserialize, PartialEq, PartialOrd, Serialize)]
+#[serde(from = "RawEmojiType", into = "RawEmojiType")]
+pub enum EmojiType {
+    /// Identifier of the custom emoji.
+    ///
+    /// Use [`crate::types::GetCustomEmojiStickers`]
+    /// to get full information about the sticker.
+    CustomEmoji(String),
+    /// A regular emoji.
+    Emoji(String),
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+enum RawEmojiType {
+    CustomEmoji { custom_emoji_id: String },
+    Emoji { emoji: String },
+}
+
+impl From<EmojiType> for RawEmojiType {
+    fn from(value: EmojiType) -> Self {
+        match value {
+            EmojiType::CustomEmoji(custom_emoji_id) => Self::CustomEmoji { custom_emoji_id },
+            EmojiType::Emoji(emoji) => Self::Emoji { emoji },
+        }
+    }
+}
+
+impl From<RawEmojiType> for EmojiType {
+    fn from(value: RawEmojiType) -> Self {
+        match value {
+            RawEmojiType::CustomEmoji { custom_emoji_id } => Self::CustomEmoji(custom_emoji_id),
+            RawEmojiType::Emoji { emoji } => Self::Emoji(emoji),
+        }
+    }
+}
+
 /// Describes an amount of Telegram Stars.
 #[serde_with::skip_serializing_none]
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, PartialOrd, Serialize)]

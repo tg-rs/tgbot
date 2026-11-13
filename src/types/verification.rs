@@ -2,7 +2,7 @@ use serde::Serialize;
 
 use crate::{
     api::{Method, Payload, PayloadError},
-    types::{ChatId, Integer},
+    types::{ChatId, InputText, Integer, ParseMode, TextEntities},
 };
 
 #[derive(Clone, Debug, Serialize)]
@@ -66,7 +66,8 @@ impl Method for RemoveUserVerification {
 #[derive(Clone, Debug, Serialize)]
 pub struct VerifyChat {
     chat_id: ChatId,
-    custom_description: Option<String>,
+    #[serde(flatten)]
+    custom_description: Option<VerificationDescription>,
 }
 
 impl VerifyChat {
@@ -94,9 +95,9 @@ impl VerifyChat {
     ///   Must be empty if the organization isn't allowed to provide a custom verification description.
     pub fn with_custom_description<T>(mut self, value: T) -> Self
     where
-        T: Into<String>,
+        T: Into<InputText>,
     {
-        self.custom_description = Some(value.into());
+        self.custom_description = Some(VerificationDescription::from(value.into()));
         self
     }
 }
@@ -114,7 +115,8 @@ impl Method for VerifyChat {
 #[derive(Clone, Debug, Serialize)]
 pub struct VerifyUser {
     user_id: Integer,
-    custom_description: Option<String>,
+    #[serde(flatten)]
+    custom_description: Option<VerificationDescription>,
 }
 
 impl VerifyUser {
@@ -138,9 +140,9 @@ impl VerifyUser {
     ///   Must be empty if the organization isn't allowed to provide a custom verification description.
     pub fn with_custom_description<T>(mut self, value: T) -> Self
     where
-        T: Into<String>,
+        T: Into<InputText>,
     {
-        self.custom_description = Some(value.into());
+        self.custom_description = Some(VerificationDescription::from(value.into()));
         self
     }
 }
@@ -150,5 +152,23 @@ impl Method for VerifyUser {
 
     fn into_payload(self) -> Result<Payload, PayloadError> {
         Payload::json("verifyUser", self)
+    }
+}
+
+#[serde_with::skip_serializing_none]
+#[derive(Clone, Debug, Serialize)]
+struct VerificationDescription {
+    custom_description: String,
+    custom_description_parse_mode: Option<ParseMode>,
+    custom_description_entities: Option<TextEntities>,
+}
+
+impl From<InputText> for VerificationDescription {
+    fn from(value: InputText) -> Self {
+        Self {
+            custom_description: value.data,
+            custom_description_parse_mode: value.parse_mode,
+            custom_description_entities: value.entities,
+        }
     }
 }

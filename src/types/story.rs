@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     api::{Method, Payload, PayloadError},
-    types::{Chat, Float, Integer, LocationAddress, ReactionType},
+    types::{AreaPosition, Chat, Float, Integer, LocationAddress, ReactionType},
 };
 
 /// Represents a story.
@@ -45,7 +45,7 @@ pub struct StoryArea {
     #[serde(rename = "type")]
     pub area_type: StoryAreaType,
     /// Position of the area
-    pub position: StoryAreaPosition,
+    pub position: AreaPosition,
 }
 
 impl StoryArea {
@@ -55,7 +55,7 @@ impl StoryArea {
     ///
     /// * `area_type` - Type of the area.
     /// * `position` - Position of the area.
-    pub fn new<T>(area_type: T, position: StoryAreaPosition) -> Self
+    pub fn new<T>(area_type: T, position: AreaPosition) -> Self
     where
         T: Into<StoryAreaType>,
     {
@@ -64,23 +64,6 @@ impl StoryArea {
             position,
         }
     }
-}
-
-/// Describes the position of a clickable area within a story.
-#[derive(Clone, Debug, Deserialize, derive_more::From, PartialEq, PartialOrd, Serialize)]
-pub struct StoryAreaPosition {
-    /// The radius of the rectangle corner rounding, as a percentage of the media width.
-    pub corner_radius_percentage: Float,
-    /// The height of the area's rectangle, as a percentage of the media height.
-    pub height_percentage: Float,
-    /// The clockwise rotation angle of the rectangle, in degrees; 0-360.
-    pub rotation_angle: Float,
-    /// The width of the area's rectangle, as a percentage of the media width.
-    pub width_percentage: Float,
-    /// The abscissa of the area's center, as a percentage of the media width.
-    pub x_percentage: Float,
-    /// The ordinate of the area's center, as a percentage of the media height.
-    pub y_percentage: Float,
 }
 
 /// Describes the type of a clickable area on a story.

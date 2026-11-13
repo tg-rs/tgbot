@@ -41,7 +41,7 @@ async fn execute() {
                     .with_areas([
                         StoryArea::new(
                             StoryAreaTypeLink::new("url"),
-                            StoryAreaPosition {
+                            AreaPosition {
                                 corner_radius_percentage: 1.0,
                                 height_percentage: 2.0,
                                 rotation_angle: 3.0,
@@ -52,7 +52,7 @@ async fn execute() {
                         ),
                         StoryArea::new(
                             StoryAreaTypeLocation::new(1.0, 2.0),
-                            StoryAreaPosition {
+                            AreaPosition {
                                 corner_radius_percentage: 1.0,
                                 height_percentage: 2.0,
                                 rotation_angle: 3.0,
@@ -63,7 +63,7 @@ async fn execute() {
                         ),
                         StoryArea::new(
                             StoryAreaTypeSuggestedReaction::new(ReactionType::custom_emoji("test")),
-                            StoryAreaPosition {
+                            AreaPosition {
                                 corner_radius_percentage: 1.0,
                                 height_percentage: 2.0,
                                 rotation_angle: 3.0,
@@ -74,7 +74,7 @@ async fn execute() {
                         ),
                         StoryArea::new(
                             StoryAreaTypeUniqueGift::new("test"),
-                            StoryAreaPosition {
+                            AreaPosition {
                                 corner_radius_percentage: 1.0,
                                 height_percentage: 2.0,
                                 rotation_angle: 3.0,
@@ -85,7 +85,7 @@ async fn execute() {
                         ),
                         StoryArea::new(
                             StoryAreaTypeWeather::new(0, "test", 1.0),
-                            StoryAreaPosition {
+                            AreaPosition {
                                 corner_radius_percentage: 1.0,
                                 height_percentage: 2.0,
                                 rotation_angle: 3.0,
@@ -98,7 +98,7 @@ async fn execute() {
                             StoryAreaTypeSuggestedReaction::new(ReactionType::custom_emoji("test"))
                                 .with_is_dark(true)
                                 .with_is_flipped(true),
-                            StoryAreaPosition {
+                            AreaPosition {
                                 corner_radius_percentage: 1.0,
                                 height_percentage: 2.0,
                                 rotation_angle: 3.0,
@@ -109,7 +109,7 @@ async fn execute() {
                         ),
                         StoryArea::new(
                             StoryAreaTypeLocation::new(1.0, 2.0).with_address(LocationAddress::new("IL")),
-                            StoryAreaPosition {
+                            AreaPosition {
                                 corner_radius_percentage: 1.0,
                                 height_percentage: 2.0,
                                 rotation_angle: 3.0,
@@ -125,7 +125,7 @@ async fn execute() {
                                     .with_city("test")
                                     .with_street("test"),
                             ),
-                            StoryAreaPosition {
+                            AreaPosition {
                                 corner_radius_percentage: 1.0,
                                 height_percentage: 2.0,
                                 rotation_angle: 3.0,
@@ -235,7 +235,7 @@ async fn execute() {
             PostStory::new(60, "id", InputStoryContentPhoto::new(InputFile::url("url")))
                 .with_areas([StoryArea::new(
                     StoryAreaTypeLink::new("url"),
-                    StoryAreaPosition {
+                    AreaPosition {
                         corner_radius_percentage: 1.0,
                         height_percentage: 2.0,
                         rotation_angle: 3.0,

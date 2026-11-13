@@ -108,6 +108,48 @@ impl From<Gifts> for Vec<Gift> {
     }
 }
 
+/// Deletes a regular gift owned by a
+/// managed business account without receiving Telegram Stars for it.
+///
+/// Requires the `can_convert_gifts_to_stars` business bot right.
+///
+/// The gift can be deleted only if it isn't limited
+/// (the field `total_count` of the Gift is omitted)
+/// and wasn't refunded.
+#[serde_with::skip_serializing_none]
+#[derive(Clone, Debug, Serialize)]
+pub struct DeleteBusinessAccountGift {
+    business_connection_id: String,
+    owned_gift_id: String,
+}
+
+impl DeleteBusinessAccountGift {
+    /// Creates a new `DeleteBusinessAccountGift`.
+    ///
+    /// # Arguments
+    ///
+    /// * `business_connection_id` - Unique identifier of the business connection.
+    /// * `owned_gift_id` - Unique identifier of the regular gift that should be deleted.
+    pub fn new<A, B>(business_connection_id: A, owned_gift_id: B) -> Self
+    where
+        A: Into<String>,
+        B: Into<String>,
+    {
+        Self {
+            business_connection_id: business_connection_id.into(),
+            owned_gift_id: owned_gift_id.into(),
+        }
+    }
+}
+
+impl Method for DeleteBusinessAccountGift {
+    type Response = bool;
+
+    fn into_payload(self) -> Result<Payload, PayloadError> {
+        Payload::json("deleteBusinessAccountGift", self)
+    }
+}
+
 /// Returns the list of gifts that can be sent by the bot to users.
 #[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]
 pub struct GetAvailableGifts;

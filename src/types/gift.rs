@@ -484,6 +484,35 @@ impl Method for GetChatGifts {
     }
 }
 
+/// Returns information about a unique gift by its name.
+#[serde_with::skip_serializing_none]
+#[derive(Clone, Debug, Serialize)]
+pub struct GetUniqueGift {
+    name: String,
+}
+
+impl GetUniqueGift {
+    /// Creates a new `GetUniqueGift`.
+    ///
+    /// # Arguments
+    ///
+    /// * `name` - Unique name of the gift.
+    pub fn new<T>(name: T) -> Self
+    where
+        T: Into<String>,
+    {
+        Self { name: name.into() }
+    }
+}
+
+impl Method for GetUniqueGift {
+    type Response = UniqueGift;
+
+    fn into_payload(self) -> Result<Payload, PayloadError> {
+        Payload::json("getUniqueGift", self)
+    }
+}
+
 /// Returns the gifts owned and hosted by a user.
 #[serde_with::skip_serializing_none]
 #[derive(Clone, Debug, Serialize)]

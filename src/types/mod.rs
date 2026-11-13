@@ -44,6 +44,7 @@ pub use self::{
     verification::*,
     web_app::*,
     webhook::*,
+    widget::*,
 };
 
 mod background;
@@ -89,3 +90,4 @@ mod venue;
 mod verification;
 mod web_app;
 mod webhook;
+mod widget;

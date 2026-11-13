@@ -9,6 +9,7 @@ use crate::{
         InputRichMessage,
         InputRichMessageData,
         InputText,
+        InputTextCaption,
         Integer,
         LabeledPrice,
         LinkPreviewOptions,
@@ -77,6 +78,12 @@ impl From<InputMessageContentInvoice> for InputMessageContent {
     }
 }
 
+impl From<InputMessageContentSharedWidget> for InputMessageContent {
+    fn from(value: InputMessageContentSharedWidget) -> Self {
+        Self::new(value.data)
+    }
+}
+
 impl From<InputMessageContentText> for InputMessageContent {
     fn from(value: InputMessageContentText) -> Self {
         Self::new(value.data)
@@ -85,6 +92,12 @@ impl From<InputMessageContentText> for InputMessageContent {
 
 impl From<InputMessageContentVenue> for InputMessageContent {
     fn from(value: InputMessageContentVenue) -> Self {
+        Self::new(value.data)
+    }
+}
+
+impl From<InputMessageContentWidget> for InputMessageContent {
+    fn from(value: InputMessageContentWidget) -> Self {
         Self::new(value.data)
     }
 }
@@ -138,6 +151,10 @@ impl From<Venue> for InputMessageContent {
 #[derive(Debug, Default, Serialize)]
 pub(crate) struct InputMessageContentData {
     address: Option<String>,
+    allow_queries: Option<bool>,
+    #[serde(flatten)]
+    caption: Option<InputTextCaption>,
+    chat_data: Option<String>,
     currency: Option<String>,
     description: Option<String>,
     entities: Option<TextEntities>,
@@ -147,8 +164,11 @@ pub(crate) struct InputMessageContentData {
     google_place_id: Option<String>,
     google_place_type: Option<String>,
     heading: Option<Integer>,
+    height: Option<Integer>,
     horizontal_accuracy: Option<Float>,
+    html: Option<String>,
     is_flexible: Option<bool>,
+    is_shared: Option<bool>,
     last_name: Option<String>,
     latitude: Option<Float>,
     link_preview_options: Option<LinkPreviewOptions>,
@@ -171,12 +191,16 @@ pub(crate) struct InputMessageContentData {
     provider_data: Option<String>,
     provider_token: Option<String>,
     proximity_alert_radius: Option<Integer>,
+    public_data: Option<String>,
     rich_message: Option<InputRichMessageData>,
     send_email_to_provider: Option<bool>,
     send_phone_number_to_provider: Option<bool>,
+    show_caption_above_media: Option<bool>,
     suggested_tip_amounts: Option<Vec<Integer>>,
     title: Option<String>,
     vcard: Option<String>,
+    widget_id: Option<String>,
+    width: Option<Integer>,
 }
 
 /// Represents a contact message to be sent as the result of an inline query.
@@ -597,6 +621,206 @@ impl InputMessageContentVenue {
         T: Into<String>,
     {
         self.data.google_place_type = Some(value.into());
+        self
+    }
+}
+
+/// Represents the content of a message with an HTML widget
+/// to be sent as the result of an inline query.
+#[derive(Debug)]
+pub struct InputMessageContentWidget {
+    data: InputMessageContentData,
+}
+
+impl InputMessageContentWidget {
+    /// Creates a new `InputMessageContentWidget`.
+    ///
+    /// # Arguments
+    ///
+    /// * `html` - HTML code of the widget, 1-32768 bytes.
+    ///
+    /// The code must not exceed 4096 bytes
+    /// when compressed by zlib with the maximum compression level.
+    pub fn new<T>(html: T) -> Self
+    where
+        T: Into<String>,
+    {
+        Self {
+            data: InputMessageContentData {
+                html: Some(html.into()),
+                ..Default::default()
+            },
+        }
+    }
+
+    /// Sets a new value for the `allow_queries` flag.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Whether to allow the widget to send queries to the bot.
+    pub fn with_allow_queries(mut self, value: bool) -> Self {
+        self.data.allow_queries = Some(value);
+        self
+    }
+
+    /// Sets a new caption.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Widget caption, 0-1024 characters after entities parsing.
+    pub fn with_caption<T>(mut self, value: T) -> Self
+    where
+        T: Into<InputTextCaption>,
+    {
+        self.data.caption = Some(value.into());
+        self
+    }
+
+    /// Sets a new chat data.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Data of the widget, which is specific to the message, 0-1024 bytes.
+    pub fn with_chat_data<T>(mut self, value: T) -> Self
+    where
+        T: Into<String>,
+    {
+        self.data.chat_data = Some(value.into());
+        self
+    }
+
+    /// Sets a new height.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Height of the widget in logical pixels.
+    ///
+    /// Omit if the height of the widget isn't fixed.
+    ///
+    /// The height is clamped by the app to the range 50-600.
+    pub fn with_height(mut self, value: Integer) -> Self {
+        self.data.height = Some(value);
+        self
+    }
+
+    /// Sets a new value for the `is_shared` flag.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Whether to create a shared widget.
+    ///
+    /// Each message sent from the result creates a separate shared widget,
+    /// whose identifier is received by the bot only
+    /// in the field `widget_id` of queries from the widget.
+    ///
+    /// To send an existing shared widget in response to an inline query,
+    /// use [`crate::types::InputMessageContentSharedWidget`] instead.
+    pub fn with_is_shared(mut self, value: bool) -> Self {
+        self.data.is_shared = Some(value);
+        self
+    }
+
+    /// Sets a new public data.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Public data of the widget, 0-1024 bytes,
+    ///   which will be available wherever the widget is shown.
+    ///
+    /// If the widget is shared,
+    /// then all messages with it will have the same public data.
+    pub fn with_public_data<T>(mut self, value: T) -> Self
+    where
+        T: Into<String>,
+    {
+        self.data.public_data = Some(value.into());
+        self
+    }
+
+    /// Sets a new value for the `show_caption_above_media` flag.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Whether the caption must be show above the widget.
+    pub fn with_show_caption_above_media(mut self, value: bool) -> Self {
+        self.data.show_caption_above_media = Some(value);
+        self
+    }
+
+    /// Sets a new width.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Width of the widget in logical pixels.
+    ///
+    /// Omit if the widget must occupy the whole width of the message bubble.
+    ///
+    /// The width is clamped by the app to the range from 200
+    /// to the maximum width of the message bubble.
+    pub fn with_width(mut self, value: Integer) -> Self {
+        self.data.width = Some(value);
+        self
+    }
+}
+
+/// Represents the content of a message with
+/// a shared widget to be sent as the result of an inline query.
+#[derive(Debug)]
+pub struct InputMessageContentSharedWidget {
+    data: InputMessageContentData,
+}
+
+impl InputMessageContentSharedWidget {
+    /// Creates a new `InputMessageContentSharedWidget`.
+    ///
+    /// # Arguments
+    ///
+    /// * `widget_id` - Unique identifier of the shared widget created by the bot.
+    pub fn new<T>(widget_id: T) -> Self
+    where
+        T: Into<String>,
+    {
+        Self {
+            data: InputMessageContentData {
+                widget_id: Some(widget_id.into()),
+                ..Default::default()
+            },
+        }
+    }
+
+    /// Sets a new caption.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Widget caption, 0-1024 characters after entities parsing.
+    pub fn with_caption<T>(mut self, value: T) -> Self
+    where
+        T: Into<InputTextCaption>,
+    {
+        self.data.caption = Some(value.into());
+        self
+    }
+
+    /// Sets a new chat data.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Data of the widget, which is specific to the message, 0-1024 bytes.
+    pub fn with_chat_data<T>(mut self, value: T) -> Self
+    where
+        T: Into<String>,
+    {
+        self.data.chat_data = Some(value.into());
+        self
+    }
+
+    /// Sets a new value for the `show_caption_above_media` flag.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Whether the caption must be shown above the widget.
+    pub fn with_show_caption_above_media(mut self, value: bool) -> Self {
+        self.data.show_caption_above_media = Some(value);
         self
     }
 }

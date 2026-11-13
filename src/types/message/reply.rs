@@ -28,6 +28,7 @@ use crate::types::{
     Video,
     VideoNote,
     Voice,
+    Widget,
 };
 
 /// Contains information about a message or a story that is being replied to.
@@ -114,6 +115,8 @@ pub enum ExternalReplyData {
     VideoNote(VideoNote),
     /// Message is a voice message, information about the file.
     Voice(Voice),
+    /// Message is an HTML widget, information about the widget.
+    Widget(Widget),
     /// Contains arbitrary data for future variants.
     #[serde(untagged)]
     Unknown(Value),

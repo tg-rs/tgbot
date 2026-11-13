@@ -213,6 +213,7 @@ impl Message {
             MessageData::Photo(photo) => photo.caption.as_ref(),
             MessageData::Video(video) => video.caption.as_ref(),
             MessageData::Voice(voice) => voice.caption.as_ref(),
+            MessageData::Widget(widget) => widget.caption.as_ref(),
             _ => None,
         }
     }

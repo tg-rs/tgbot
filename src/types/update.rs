@@ -31,10 +31,12 @@ use crate::{
         PollAnswer,
         PollAnswerVoter,
         PreCheckoutQuery,
+        SharedWidgetQuery,
         ShippingQuery,
         User,
         UserPeerId,
         UserUsername,
+        WidgetQuery,
     },
 };
 
@@ -78,6 +80,7 @@ impl Update {
             UpdateType::MessageReaction(x) => Some(&x.chat),
             UpdateType::MessageReactionCount(x) => Some(&x.chat),
             UpdateType::StoppedMessageGeneration(x) => Some(&x.chat),
+            UpdateType::WidgetQuery(x) => x.chat.as_ref(),
             _ => None,
         })
     }
@@ -122,8 +125,10 @@ impl Update {
             UpdateType::PreCheckoutQuery(x) => &x.from,
             UpdateType::PurchasedPaidMedia(x) => &x.from,
             UpdateType::Subscription(x) => &x.user,
+            UpdateType::SharedWidgetQuery(x) => &x.from,
             UpdateType::ShippingQuery(x) => &x.from,
             UpdateType::StoppedMessageGeneration(_) => return None,
+            UpdateType::WidgetQuery(x) => &x.from,
             UpdateType::Unknown(_) => return None,
         })
     }
@@ -244,6 +249,8 @@ pub enum UpdateType {
     PreCheckoutQuery(Box<PreCheckoutQuery>),
     /// A user purchased paid media with a non-empty payload sent by the bot in a non-channel chat.
     PurchasedPaidMedia(Box<PaidMediaPurchased>),
+    /// New incoming query from a forwarded message with a shared widget.
+    SharedWidgetQuery(Box<SharedWidgetQuery>),
     /// A new incoming shipping query.
     ///
     /// Only for invoices with flexible price.
@@ -252,6 +259,8 @@ pub enum UpdateType {
     StoppedMessageGeneration(MessageGenerationStopped),
     /// User payment subscription has changed.
     Subscription(BotSubscriptionUpdated),
+    /// New incoming query from a widget in a message sent by the bot or via the bot.
+    WidgetQuery(Box<WidgetQuery>),
     /// A chat member's status was updated in a chat.
     ///
     /// The bot must be an administrator in the chat
@@ -494,12 +503,34 @@ impl TryFrom<Update> for PaidMediaPurchased {
     }
 }
 
+impl TryFrom<Update> for SharedWidgetQuery {
+    type Error = UnexpectedUpdate;
+
+    fn try_from(value: Update) -> Result<Self, Self::Error> {
+        match value.update_type {
+            UpdateType::SharedWidgetQuery(x) => Ok(*x),
+            _ => Err(UnexpectedUpdate(value)),
+        }
+    }
+}
+
 impl TryFrom<Update> for ShippingQuery {
     type Error = UnexpectedUpdate;
 
     fn try_from(value: Update) -> Result<Self, Self::Error> {
         match value.update_type {
             UpdateType::ShippingQuery(x) => Ok(*x),
+            _ => Err(UnexpectedUpdate(value)),
+        }
+    }
+}
+
+impl TryFrom<Update> for WidgetQuery {
+    type Error = UnexpectedUpdate;
+
+    fn try_from(value: Update) -> Result<Self, Self::Error> {
+        match value.update_type {
+            UpdateType::WidgetQuery(x) => Ok(*x),
             _ => Err(UnexpectedUpdate(value)),
         }
     }
@@ -556,10 +587,14 @@ pub enum AllowedUpdate {
     PreCheckoutQuery,
     /// A user purchased paid media.
     PurchasedPaidMedia,
+    /// A shared widget query.
+    SharedWidgetQuery,
     /// A shipping query.
     ShippingQuery,
     /// User payment subscription change.
     Subscription,
+    /// A widget query.
+    WidgetQuery,
     /// A chat member status.
     #[serde(rename = "chat_member")]
     UserStatus,

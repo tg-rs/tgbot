@@ -52,6 +52,7 @@ use crate::types::{
     VideoNote,
     Voice,
     WebAppData,
+    Widget,
 };
 
 /// Represents a message data.
@@ -243,6 +244,8 @@ pub enum MessageData {
     Video(MessageDataVideo),
     /// Describes the voice.
     Voice(MessageDataVoice),
+    /// Describes the widget.
+    Widget(MessageDataWidget),
     /// Contains arbitrary data for future variants.
     Unknown(JsonValue),
 }
@@ -444,6 +447,15 @@ pub struct MessageDataVoice {
     pub caption: Option<Text>,
 }
 
+/// Message is an HTML widget, information about the widget
+#[derive(Clone, Debug)]
+pub struct MessageDataWidget {
+    /// Widget data.
+    pub data: Widget,
+    /// Widget caption.
+    pub caption: Option<Text>,
+}
+
 /// Represents a service message about a user allowing a bot to write messages
 /// after adding it to the attachment menu,
 /// launching a Web App from a link,
@@ -594,6 +606,12 @@ enum RawMessageData {
     #[serde(untagged)]
     Voice {
         voice: Voice,
+        caption: Option<String>,
+        caption_entities: Option<TextEntities>,
+    },
+    #[serde(untagged)]
+    Widget {
+        widget: Widget,
         caption: Option<String>,
         caption_entities: Option<TextEntities>,
     },
@@ -760,6 +778,17 @@ impl From<RawMessageData> for MessageData {
                     entities: caption_entities,
                 }),
             }),
+            RawMessageData::Widget {
+                widget,
+                caption,
+                caption_entities,
+            } => Self::Widget(MessageDataWidget {
+                data: widget,
+                caption: caption.map(|data| Text {
+                    data,
+                    entities: caption_entities,
+                }),
+            }),
             RawMessageData::Unknown(value) => Self::Unknown(value),
         }
     }
@@ -916,6 +945,17 @@ impl From<MessageData> for RawMessageData {
                     .unwrap_or((None, None));
                 Self::Voice {
                     voice,
+                    caption,
+                    caption_entities,
+                }
+            }
+            MessageData::Widget(value) => {
+                let (caption, caption_entities) = value
+                    .caption
+                    .map(|x| (Some(x.data), x.entities))
+                    .unwrap_or((None, None));
+                Self::Widget {
+                    widget: value.data,
                     caption,
                     caption_entities,
                 }

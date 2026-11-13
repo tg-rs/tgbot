@@ -37,6 +37,7 @@ pub use self::{
     story::*,
     suggested_post::*,
     text::*,
+    ton::*,
     update::*,
     user::*,
     venue::*,
@@ -81,6 +82,7 @@ mod sticker;
 mod story;
 mod suggested_post;
 mod text;
+mod ton;
 mod update;
 mod user;
 mod venue;

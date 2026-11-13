@@ -167,6 +167,8 @@ pub enum TextEntity {
         /// The mentioned user.
         user: User,
     },
+    /// A TON address.
+    TonAddress(TextEntityPosition),
     /// An underlined text.
     Underline(TextEntityPosition),
     /// An URL.
@@ -203,6 +205,7 @@ impl TextEntity {
         phone_number => PhoneNumber,
         spoiler => Spoiler,
         strikethrough => Strikethrough,
+        ton_address => TonAddress,
         underline => Underline
     );
 
@@ -335,6 +338,7 @@ enum RawTextEntityType {
     TextMention {
         user: Option<User>,
     },
+    TonAddress,
     Underline,
     Url,
 }
@@ -416,6 +420,7 @@ impl TryFrom<RawTextEntity> for TextEntity {
                 position,
                 user: user.ok_or(TextEntityError::NoUser)?,
             },
+            RawTextEntityType::TonAddress => Self::TonAddress(position),
             RawTextEntityType::Underline => Self::Underline(position),
             RawTextEntityType::Url => Self::Url(position),
         })
@@ -459,6 +464,7 @@ impl From<TextEntity> for RawTextEntity {
             TextEntity::Strikethrough(p) => raw!(Strikethrough(p)),
             TextEntity::TextLink { position: p, url } => raw!(TextLink(p url)),
             TextEntity::TextMention { position: p, user } => raw!(TextMention(p user)),
+            TextEntity::TonAddress(p) => raw!(TonAddress(p)),
             TextEntity::Underline(p) => raw!(Underline(p)),
             TextEntity::Url(p) => raw!(Url(p)),
         }

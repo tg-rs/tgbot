@@ -43,6 +43,7 @@ use crate::types::{
     SuggestedPostRefunded,
     Text,
     TextEntities,
+    TonWalletTransfer,
     True,
     UniqueGiftInfo,
     User,
@@ -204,6 +205,8 @@ pub enum MessageData {
     /// if someone replies to a very first message
     /// in a directly created supergroup.
     SupergroupChatCreated,
+    /// Service message: a transfer with a TON wallet
+    TonWalletTransfer(TonWalletTransfer),
     /// A service message about a sent or received unique gift.
     UniqueGift(Box<UniqueGiftInfo>),
     /// A user was shared with the bot.
@@ -542,6 +545,7 @@ enum RawMessageData {
     SuggestedPostRefunded(SuggestedPostRefunded),
     SuccessfulPayment(SuccessfulPayment),
     SupergroupChatCreated(True),
+    TonWalletTransfer(TonWalletTransfer),
     UniqueGift(Box<UniqueGiftInfo>),
     UsersShared(MessageDataUsersShared),
     Venue(Venue),
@@ -685,6 +689,7 @@ impl From<RawMessageData> for MessageData {
             RawMessageData::SuggestedPostRefunded(value) => Self::SuggestedPostRefunded(value),
             RawMessageData::SuccessfulPayment(value) => Self::SuccessfulPayment(value),
             RawMessageData::SupergroupChatCreated(True) => Self::SupergroupChatCreated,
+            RawMessageData::TonWalletTransfer(value) => Self::TonWalletTransfer(value),
             RawMessageData::UniqueGift(value) => Self::UniqueGift(value),
             RawMessageData::UsersShared(value) => Self::UsersShared(value),
             RawMessageData::Venue(value) => Self::Venue(value),
@@ -842,6 +847,7 @@ impl From<MessageData> for RawMessageData {
             MessageData::SuggestedPostRefunded(value) => Self::SuggestedPostRefunded(value),
             MessageData::SuccessfulPayment(value) => Self::SuccessfulPayment(value),
             MessageData::SupergroupChatCreated => Self::SupergroupChatCreated(True),
+            MessageData::TonWalletTransfer(value) => Self::TonWalletTransfer(value),
             MessageData::UniqueGift(value) => Self::UniqueGift(value),
             MessageData::UsersShared(value) => Self::UsersShared(value),
             MessageData::Venue(value) => Self::Venue(value),

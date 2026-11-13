@@ -58,6 +58,8 @@ pub enum RichText {
     Superscript(Box<RichText>),
     /// A mention of a Telegram user by their identifier.
     TextMention(RichTextTextMention),
+    /// An address in the TON blockchain.
+    TonAddress(RichTextValue),
     /// An underlined text.
     Underline(Box<RichText>),
     /// A text with a link.
@@ -402,6 +404,20 @@ impl RichText {
         Self::TextMention(RichTextTextMention::new(text, user))
     }
 
+    /// Creates a new TON address `RichText`.
+    ///
+    /// # Arguments
+    ///
+    /// * `text` - Text of the address.
+    /// * `address` - The address.
+    pub fn ton_address<A, B>(text: A, address: B) -> Self
+    where
+        A: Into<RichText>,
+        B: Into<String>,
+    {
+        Self::TonAddress(RichTextValue::new(text, address))
+    }
+
     /// Creates a new underline `RichText`.
     ///
     /// # Arguments
@@ -661,6 +677,10 @@ impl From<RawRichText> for RichText {
                 text: Box::new(Self::from(*text)),
                 user,
             }),
+            RawRichText::TonAddress { text, address } => Self::TonAddress(RichTextValue {
+                text: Box::new(Self::from(*text)),
+                value: address,
+            }),
             RawRichText::Underline { text } => Self::Underline(Box::new(Self::from(*text))),
             RawRichText::Url { text, url: value } => Self::Url(RichTextValue {
                 text: Box::new(Self::from(*text)),
@@ -757,6 +777,10 @@ enum RawRichText {
     TextMention {
         text: Box<RawRichText>,
         user: User,
+    },
+    TonAddress {
+        text: Box<RawRichText>,
+        address: String,
     },
     Underline {
         text: Box<RawRichText>,
@@ -875,6 +899,10 @@ impl From<RichText> for RawRichText {
             RichText::TextMention(RichTextTextMention { text, user }) => Self::TextMention {
                 text: Box::new(Self::from(*text)),
                 user,
+            },
+            RichText::TonAddress(RichTextValue { text, value: address }) => Self::TonAddress {
+                text: Box::new(Self::from(*text)),
+                address,
             },
             RichText::Underline(text) => Self::Underline {
                 text: Box::new(Self::from(*text)),

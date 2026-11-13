@@ -17,6 +17,7 @@ use crate::types::{
     Message,
     ProfileAccentColor,
     ReactionType,
+    TonWalletCard,
     UniqueGiftColors,
     User,
     UserRating,
@@ -126,6 +127,9 @@ pub struct ChatFullInfo {
     pub personal_chat: Option<Chat>,
     /// For private chats, the rating of the user if any
     pub rating: Option<UserRating>,
+    /// For private chats, the TON wallet card of the user,
+    /// which is shown on their profile page.
+    pub ton_wallet_card: Option<TonWalletCard>,
 
     /// Whether the bot can change the group sticker set.
     pub can_set_sticker_set: Option<bool>,

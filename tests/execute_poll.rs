@@ -86,7 +86,9 @@ async fn execute() {
                 .with_protect_content(true)
                 .with_reply_markup(ForceReply::new(true))
                 .with_reply_parameters(
-                    ReplyParameters::new(1).with_quote(ReplyQuote::new(0, ("test", [TextEntity::bold(0..2)]))),
+                    ReplyParameters::default()
+                        .with_message_id(1)
+                        .with_quote(ReplyQuote::text(("test", [TextEntity::bold(0..2)])).with_position(0)),
                 )
                 .with_shuffle_options(true),
             |x| {

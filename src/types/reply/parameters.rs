@@ -1,10 +1,10 @@
 use serde::{Deserialize, Serialize};
 
-use crate::types::{ChatId, InputText, Integer, ParseMode, TextEntities};
+use crate::types::{ChatId, InputText, Integer, ParseMode, RichText, TextEntities};
 
 /// Describes reply parameters for the message that is being sent.
 #[serde_with::skip_serializing_none]
-#[derive(Clone, Debug, Default, Deserialize, PartialEq, PartialOrd, Serialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct ReplyParameters {
     message_id: Option<Integer>,
     allow_sending_without_reply: Option<bool>,
@@ -17,24 +17,6 @@ pub struct ReplyParameters {
 }
 
 impl ReplyParameters {
-    /// Creates a new `ReplyParameters`.
-    ///
-    /// # Arguments
-    ///
-    /// * `message_id` - Identifier of the message that will be replied to in the current chat,
-    ///   or in the chat chat_id if it is specified.
-    pub fn new(message_id: Integer) -> Self {
-        Self {
-            message_id: Some(message_id),
-            allow_sending_without_reply: None,
-            chat_id: None,
-            checklist_task_id: None,
-            ephemeral_message_id: None,
-            poll_option_id: None,
-            quote: None,
-        }
-    }
-
     /// Sets a new value for the `allow_sending_without_reply` flag.
     ///
     /// # Arguments
@@ -84,6 +66,19 @@ impl ReplyParameters {
         self
     }
 
+    /// Sets a new message ID.
+    ///
+    /// # Arguments
+    ///
+    /// * `message_id` - Identifier of the message that will be replied to
+    ///   in the current chat, or in the chat `chat_id` if it is specified.
+    ///
+    /// Required if ephemeral message ID isn't specified.
+    pub fn with_message_id(mut self, value: Integer) -> Self {
+        self.message_id = Some(value);
+        self
+    }
+
     /// Sets a new poll option ID.
     ///
     /// # Arguments
@@ -111,17 +106,23 @@ impl ReplyParameters {
 /// Quoted part of the message to be replied to.
 ///
 /// The text must contain 0-1024 characters after entities parsing.
+///
 /// The quote must be an exact substring of the message to be replied to,
-/// including bold, italic, underline, strikethrough, spoiler,
-/// custom_emoji and date_time entities.
+/// including `bold`, `italic`, `underline`, `strikethrough`, `spoiler`,
+/// `custom_emoji`, and `date_time` entities.
+///
 /// The message will fail to send if the quote isn't found in the original message.
+///
+/// Ignored for ephemeral messages.
 #[serde_with::skip_serializing_none]
-#[derive(Clone, Debug, Deserialize, PartialEq, PartialOrd, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct ReplyQuote {
     #[serde(rename = "quote_position")]
-    position: Integer,
+    position: Option<Integer>,
+    #[serde(rename = "quote_rich_texts")]
+    rich_texts: Option<Vec<RichText>>,
     #[serde(flatten)]
-    text: ReplyQuoteText,
+    text: Option<ReplyQuoteText>,
 }
 
 impl ReplyQuote {
@@ -129,21 +130,85 @@ impl ReplyQuote {
     ///
     /// # Arguments
     ///
-    /// * `position` - Position of the quote in the original message in UTF-16 code units.
-    /// * `text` - Quoted part of the message to be replied to.
-    pub fn new<T>(position: Integer, text: T) -> Self
+    /// * `value` - A list of quoted parts of the rich message to be replied to.
+    ///
+    /// Must contain one element for each quoted text of the message
+    /// in the order of their appearance.
+    ///
+    /// Each of the following is a separate quoted text:
+    /// the text of a paragraph, a heading, a preformatted block, a footer,
+    /// or a mathematical expression;
+    /// the text and the credit of a block quotation or a pull quotation;
+    /// the summary of a details block; the caption and each cell of a table;
+    /// the text and the credit of a caption of a media block,
+    /// a collage, a slideshow, or a map.
+    ///
+    /// Texts of blocks nested in lists, block quotations, details, collages,
+    /// and slideshows are separate quoted texts too.
+    ///
+    /// The first and the last elements can contain only a part of the corresponding text;
+    /// all other elements must contain the whole text.
+    ///
+    /// Formatting of the quoted parts must be kept,
+    /// and rich texts must be nested in the same way
+    /// as in the message received from the server.
+    ///
+    /// Mathematical expressions must be quoted entirely.
+    ///
+    /// Buttons in RichBlockButtons, anchors and dividers can't be quoted.
+    ///
+    /// Up to 32 quoted texts with total length up to 1024 characters can be specified.
+    ///
+    /// Only plain text, RichTextBold, RichTextItalic, RichTextUnderline,
+    /// RichTextStrikethrough, RichTextSpoiler, RichTextSubscript, RichTextSuperscript,
+    /// RichTextDateTime, RichTextCustomEmoji, RichTextMathematicalExpression,
+    /// and arrays of them are kept in the quote;
+    /// other rich text types are replaced with their text.
+    pub fn rich_texts<T>(value: T) -> Self
+    where
+        T: IntoIterator<Item = RichText>,
+    {
+        let value = value.into_iter().collect();
+        Self {
+            position: None,
+            rich_texts: Some(value),
+            text: None,
+        }
+    }
+
+    /// Creates a new `ReplyQuote`.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Quoted part of the message to be replied to.
+    pub fn text<T>(value: T) -> Self
     where
         T: Into<InputText>,
     {
         Self {
-            position,
-            text: ReplyQuoteText::from(text),
+            position: None,
+            rich_texts: None,
+            text: Some(ReplyQuoteText::from(value)),
         }
+    }
+
+    /// Sets a new position.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Position of the quote in the original message in UTF-16 code units.
+    ///
+    /// For quotes from rich messages,
+    /// it is the position in the text formed by joining plain texts
+    /// of all quotable texts of the message, separated by line feeds.
+    pub fn with_position(mut self, value: Integer) -> Self {
+        self.position = Some(value);
+        self
     }
 }
 
 #[serde_with::skip_serializing_none]
-#[derive(Clone, Debug, Default, Deserialize, PartialEq, PartialOrd, Serialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 struct ReplyQuoteText {
     #[serde(rename = "quote")]
     data: String,

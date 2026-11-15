@@ -56,7 +56,9 @@ async fn execute() {
                         .with_selective(true),
                 )
                 .with_reply_parameters(
-                    ReplyParameters::new(1).with_quote(ReplyQuote::new(0, ("test", ParseMode::Markdown))),
+                    ReplyParameters::default()
+                        .with_message_id(1)
+                        .with_quote(ReplyQuote::text(("test", ParseMode::Markdown)).with_position(0)),
                 )
                 .with_show_caption_above_media(true)
                 .with_start_timestamp(20)

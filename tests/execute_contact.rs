@@ -67,7 +67,7 @@ async fn execute() {
                             .with_request_write_access(true),
                     ),
                 ]])
-                .with_reply_parameters(ReplyParameters::new(1))
+                .with_reply_parameters(ReplyParameters::default().with_message_id(1))
                 .with_suggested_post_parameters(SuggestedPostParameters::default())
                 .with_vcard("BEGIN:VCARD\nVERSION:4.0\nFN:John Doe\n\nEND:VCARD"),
             |x| {

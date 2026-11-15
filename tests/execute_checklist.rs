@@ -48,7 +48,7 @@ async fn execute() {
             .with_disable_notification(true)
             .with_protect_content(true)
             .with_reply_markup([[InlineKeyboardButton::for_url("text", "url")]])
-            .with_reply_parameters(ReplyParameters::new(1))
+            .with_reply_parameters(ReplyParameters::default().with_message_id(1))
             .with_message_effect_id("effect-id"),
             |x| {
                 assert_eq!(x.id, 1);

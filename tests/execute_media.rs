@@ -71,7 +71,7 @@ async fn execute() {
             .with_message_effect_id("effect-id")
             .with_message_thread_id(1)
             .with_protect_content(true)
-            .with_reply_parameters(ReplyParameters::new(1)),
+            .with_reply_parameters(ReplyParameters::default().with_message_id(1)),
             |x| {
                 assert_eq!(x.len(), 9);
                 assert!(matches!(x[0].data, MessageData::Audio(_)));
@@ -140,7 +140,7 @@ async fn execute() {
             .with_message_thread_id(1)
             .with_payload("payload")
             .with_protect_content(true)
-            .with_reply_parameters(ReplyParameters::new(1))
+            .with_reply_parameters(ReplyParameters::default().with_message_id(1))
             .with_reply_markup(ForceReply::new(true))
             .with_suggested_post_parameters(SuggestedPostParameters::default())
             .with_show_caption_above_media(true),

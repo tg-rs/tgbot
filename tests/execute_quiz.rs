@@ -104,7 +104,7 @@ async fn execute() {
                 .with_close_date(20)
                 .with_protect_content(true)
                 .with_reply_markup(ForceReply::new(true))
-                .with_reply_parameters(ReplyParameters::new(1))
+                .with_reply_parameters(ReplyParameters::default().with_message_id(1))
                 .with_shuffle_options(true),
             |x| {
                 if let MessageData::Poll(data) = x.data {

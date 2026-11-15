@@ -81,7 +81,7 @@ async fn execute() {
                         .with_resize_keyboard(true)
                         .with_input_field_placeholder("placeholder"),
                 )
-                .with_reply_parameters(ReplyParameters::new(1))
+                .with_reply_parameters(ReplyParameters::default().with_message_id(1))
                 .with_suggested_post_parameters(SuggestedPostParameters::default()),
             |x| {
                 assert_eq!(x.id, 1);

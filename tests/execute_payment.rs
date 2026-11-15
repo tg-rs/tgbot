@@ -69,7 +69,7 @@ async fn execute() {
                 )
                 .with_protect_content(true)
                 .with_reply_markup([[InlineKeyboardButton::for_url("text", "url")]])
-                .with_reply_parameters(ReplyParameters::new(1))
+                .with_reply_parameters(ReplyParameters::default().with_message_id(1))
                 .with_suggested_post_parameters(SuggestedPostParameters::default())
                 .with_start_parameter("param"),
             |x| {

@@ -174,7 +174,7 @@ pub struct ChecklistTasksAdded {
 
 /// Sends a checklist on behalf of a connected business account.
 #[serde_with::skip_serializing_none]
-#[derive(Clone, Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 pub struct SendChecklist {
     business_connection_id: String,
     chat_id: Integer,

@@ -47,7 +47,7 @@ async fn execute() {
                 .with_performer("Performer")
                 .with_protect_content(true)
                 .with_reply_markup(ForceReply::new(true))
-                .with_reply_parameters(ReplyParameters::new(1))
+                .with_reply_parameters(ReplyParameters::default().with_message_id(1))
                 .with_suggested_post_parameters(SuggestedPostParameters::default())
                 .with_thumbnail_file(Cursor::new(b"thumbnail-file-data"))
                 .with_thumbnail_url("https://google.com/favicon.ico")

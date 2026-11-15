@@ -1,10 +1,10 @@
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-use crate::types::{Integer, Text, TextEntities};
+use crate::types::{Integer, RichText, Text, TextEntities};
 
 /// Contains information about the quoted part of a message that is replied to by the given message.
 #[serde_with::skip_serializing_none]
-#[derive(Clone, Debug, Deserialize, PartialEq, PartialOrd, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct TextQuote {
     /// Approximate quote position in the original message in UTF-16 code units as specified by the sender.
     pub position: Integer,
@@ -17,6 +17,8 @@ pub struct TextQuote {
     pub text: Text,
     /// Whether the quote was chosen manually by the message sender or was added automatically by the server.
     pub is_manual: Option<bool>,
+    /// Rich text of the quote if it was chosen from a rich message.
+    pub rich_texts: Option<Vec<RichText>>,
 }
 
 #[serde_with::skip_serializing_none]

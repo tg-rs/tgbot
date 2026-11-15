@@ -189,7 +189,7 @@ pub struct ChatMemberRestricted {
     pub can_send_documents: bool,
     /// Whether the user can send text messages, contacts, locations and venues.
     pub can_send_messages: bool,
-    /// Whether the user can send animations, games, stickers and use inline bots.
+    /// Whether the user can send animations, games, widgets, stickers and use inline bots.
     pub can_send_other_messages: bool,
     /// Whether the user is allowed to send photos.
     pub can_send_photos: bool,

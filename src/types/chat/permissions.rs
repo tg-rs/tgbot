@@ -337,7 +337,7 @@ pub struct ChatPermissions {
     /// Indicates whether the user is allowed to send text messages, contacts, locations and venues.
     pub can_send_messages: Option<bool>,
     /// Indicates whether the user is allowed to send animations,
-    /// games, stickers and use inline bots.
+    /// games, widgets, stickers and use inline bots.
     pub can_send_other_messages: Option<bool>,
     /// Indicates whether the user is allowed to send photos.
     pub can_send_photos: Option<bool>,
@@ -500,7 +500,7 @@ impl ChatPermissions {
     ///
     /// # Arguments
     ///
-    /// * `value` - Permission to send animations, games, stickers and use inline bots.
+    /// * `value` - Permission to send animations, games, widgets, stickers and use inline bots.
     pub fn with_can_send_other_messages(mut self, value: bool) -> Self {
         self.can_send_other_messages = Some(value);
         self

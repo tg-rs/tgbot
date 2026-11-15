@@ -98,6 +98,8 @@ impl From<TextEntities> for Vec<TextEntity> {
 #[derive(Clone, Debug, Deserialize, PartialEq, PartialOrd, Serialize)]
 #[serde(try_from = "RawTextEntity", into = "RawTextEntity")]
 pub enum TextEntity {
+    /// A bank card number.
+    BankCardNumber(TextEntityPosition),
     /// A block quotation.
     Blockquote(TextEntityPosition),
     /// A bold text.
@@ -192,6 +194,7 @@ macro_rules! text_entity_factory {
 
 impl TextEntity {
     text_entity_factory!(
+        bank_card_number => BankCardNumber,
         blockquote => Blockquote,
         bold => Bold,
         bot_command => BotCommand,
@@ -309,6 +312,7 @@ struct RawTextEntity {
 #[serde(rename_all = "snake_case")]
 #[serde(tag = "type")]
 enum RawTextEntityType {
+    BankCardNumber,
     Blockquote,
     Bold,
     BotCommand,
@@ -386,6 +390,7 @@ impl TryFrom<RawTextEntity> for TextEntity {
         };
 
         Ok(match raw.entity_type {
+            RawTextEntityType::BankCardNumber => Self::BankCardNumber(position),
             RawTextEntityType::Blockquote => Self::Blockquote(position),
             RawTextEntityType::Bold => Self::Bold(position),
             RawTextEntityType::BotCommand => Self::BotCommand(position),
@@ -439,6 +444,7 @@ impl From<TextEntity> for RawTextEntity {
             };
         }
         match entity {
+            TextEntity::BankCardNumber(p) => raw!(BankCardNumber(p)),
             TextEntity::Blockquote(p) => raw!(Blockquote(p)),
             TextEntity::Bold(p) => raw!(Bold(p)),
             TextEntity::BotCommand(p) => raw!(BotCommand(p)),

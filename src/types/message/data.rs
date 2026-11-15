@@ -163,6 +163,10 @@ pub enum MessageData {
     PaidMedia(PaidMediaInfo),
     /// A service message about the changed price for paid messages.
     PaidMessagePriceChanged(MessageDataPaidMessagePriceChanged),
+    /// Describes a service message about
+    /// the sender of the message using a link of the other user,
+    /// which allows sending messages to the user without paying Telegram Stars.
+    PaidMessagesWaived {},
     /// Telegram Passport data.
     PassportData(PassportData),
     /// Specified message was pinned.
@@ -530,6 +534,7 @@ enum RawMessageData {
     NewChatTitle(String),
     PaidMedia(PaidMediaInfo),
     PaidMessagePriceChanged(MessageDataPaidMessagePriceChanged),
+    PaidMessagesWaived {},
     PassportData(PassportData),
     PinnedMessage(MaybeInaccessibleMessage),
     Poll(Poll),
@@ -666,6 +671,7 @@ impl From<RawMessageData> for MessageData {
             RawMessageData::NewChatTitle(value) => Self::NewChatTitle(value),
             RawMessageData::PaidMedia(value) => Self::PaidMedia(value),
             RawMessageData::PaidMessagePriceChanged(value) => Self::PaidMessagePriceChanged(value),
+            RawMessageData::PaidMessagesWaived {} => Self::PaidMessagesWaived {},
             RawMessageData::PassportData(value) => Self::PassportData(value),
             RawMessageData::PinnedMessage(value) => Self::PinnedMessage(value),
             RawMessageData::Poll(value) => Self::Poll(value),
@@ -841,6 +847,7 @@ impl From<MessageData> for RawMessageData {
             MessageData::NewChatTitle(value) => Self::NewChatTitle(value),
             MessageData::PaidMedia(value) => Self::PaidMedia(value),
             MessageData::PaidMessagePriceChanged(value) => Self::PaidMessagePriceChanged(value),
+            MessageData::PaidMessagesWaived {} => Self::PaidMessagesWaived {},
             MessageData::PassportData(value) => Self::PassportData(value),
             MessageData::PinnedMessage(value) => Self::PinnedMessage(value),
             MessageData::Poll(value) => Self::Poll(value),

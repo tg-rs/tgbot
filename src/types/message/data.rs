@@ -478,7 +478,6 @@ pub struct MessageDataWriteAccess {
     pub web_app_name: Option<String>,
 }
 
-/// Represents a message data.
 #[serde_with::skip_serializing_none]
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -585,8 +584,8 @@ enum RawMessageData {
         caption: Option<String>,
         caption_entities: Option<TextEntities>,
     },
-    /// When both photo and a live_photo are provided, the live_photo is ignored.
-    /// Using untagged to parse the live_photo first
+    // When both photo and a live_photo are provided, the live_photo is ignored.
+    // Using untagged to parse the live_photo first
     #[serde(untagged)]
     LivePhoto {
         live_photo: LivePhoto,

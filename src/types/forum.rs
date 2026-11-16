@@ -59,10 +59,15 @@ impl Method for CloseForumTopic {
     }
 }
 
-/// Creates a topic in a forum supergroup chat.
+/// Creates a topic in a forum supergroup chat or a private chat with a user.
 ///
-/// The bot must be an administrator in the chat for this to work
-/// and must have the can_manage_topics administrator rights.
+/// In the case of a supergroup chat the bot must be an administrator
+/// in the chat for this to work and must have
+/// the `can_manage_topics` administrator right.
+///
+/// In the case of a private chat, a link to the topic can be created in the format
+/// `https://t.me/<bot_username>/<message_thread_id>`;
+/// the link opens the topic only for the user.
 #[serde_with::skip_serializing_none]
 #[derive(Clone, Debug, Serialize)]
 pub struct CreateForumTopic {

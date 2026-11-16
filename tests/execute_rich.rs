@@ -36,7 +36,10 @@ async fn execute() {
         (
             "send-rich-message-html",
             SendRichMessage::new(
-                1,
+                (
+                    ChatId::from(1),
+                    EphemeralMessageParameters::default().with_receiver_user_id(999),
+                ),
                 InputRichMessage::html("test")
                     .with_is_rtl(true)
                     .with_media([("id", InputMediaAnimation::from(InputFile::file_id("test")))]),
@@ -45,7 +48,6 @@ async fn execute() {
             .with_business_connection_id("test")
             .with_direct_messages_topic_id(1)
             .with_disable_notification(true)
-            .with_ephemeral_message_parameters(999)
             .with_message_effect_id("test")
             .with_message_thread_id(1)
             .with_protect_content(true)

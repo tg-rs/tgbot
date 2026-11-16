@@ -3,14 +3,13 @@ use serde::{Deserialize, Serialize};
 use crate::{
     api::{Form, Method, Payload, PayloadError, WriteForm},
     types::{
-        ChatId,
-        EphemeralMessageParameters,
         InputFile,
         InputTextCaption,
         Integer,
         Message,
         ReplyMarkup,
         ReplyParameters,
+        SendTarget,
         SuggestedPostParameters,
     },
 };
@@ -48,17 +47,17 @@ impl SendPhoto {
     ///
     /// # Arguments
     ///
-    /// * `chat_id` - Unique identifier of the target chat.
+    /// * `target` - Unique identifier of the target.
     /// * `photo` - Photo to send.
-    pub fn new<A, B>(chat_id: A, photo: B) -> Self
+    pub fn new<A, B>(target: A, photo: B) -> Self
     where
-        A: Into<ChatId>,
+        A: Into<SendTarget>,
         B: Into<InputFile>,
     {
         Self {
             photo: photo.into(),
             parameters: SendPhotoParameters {
-                chat_id: Some(chat_id.into()),
+                send_target: Some(target.into()),
                 ..Default::default()
             },
         }
@@ -122,19 +121,6 @@ impl SendPhoto {
     ///   a user will receive a notification without sound.
     pub fn with_disable_notification(mut self, value: bool) -> Self {
         self.parameters.disable_notification = Some(value);
-        self
-    }
-
-    /// Sets the new ephemeral message parameters.
-    ///
-    /// # Arguments
-    ///
-    /// * `value` - An object containing the parameters of the ephemeral message to send.
-    pub fn with_ephemeral_message_parameters<T>(mut self, value: T) -> Self
-    where
-        T: Into<EphemeralMessageParameters>,
-    {
-        self.parameters.ephemeral_message_parameters = Some(value.into());
         self
     }
 
@@ -238,10 +224,8 @@ struct SendPhotoParameters {
     business_connection_id: Option<String>,
     #[serde(flatten)]
     caption: Option<InputTextCaption>,
-    chat_id: Option<ChatId>,
     direct_messages_topic_id: Option<Integer>,
     disable_notification: Option<bool>,
-    ephemeral_message_parameters: Option<EphemeralMessageParameters>,
     has_spoiler: Option<bool>,
     message_effect_id: Option<String>,
     message_thread_id: Option<Integer>,
@@ -251,6 +235,8 @@ struct SendPhotoParameters {
     reply_parameters: Option<ReplyParameters>,
     show_caption_above_media: Option<bool>,
     suggested_post_parameters: Option<SuggestedPostParameters>,
+    #[serde(flatten)]
+    send_target: Option<SendTarget>,
 }
 
 impl Method for SendPhoto {

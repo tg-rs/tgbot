@@ -28,11 +28,11 @@ pub use self::{
     passport::*,
     payment::*,
     poll::*,
-    primitive::*,
     reaction::*,
     reply::*,
     response::*,
     rich::*,
+    shared::*,
     sticker::*,
     story::*,
     suggested_post::*,
@@ -74,11 +74,11 @@ mod message;
 mod passport;
 mod payment;
 mod poll;
-mod primitive;
 mod reaction;
 mod reply;
 mod response;
 mod rich;
+mod shared;
 mod sticker;
 mod story;
 mod suggested_post;

@@ -4,8 +4,6 @@ pub use self::{input::*, mask::*, set::*};
 use crate::{
     api::{Form, Method, Payload, PayloadError, WriteForm},
     types::{
-        ChatId,
-        EphemeralMessageParameters,
         File,
         InputFile,
         Integer,
@@ -13,6 +11,7 @@ use crate::{
         PhotoSize,
         ReplyMarkup,
         ReplyParameters,
+        SendTarget,
         SuggestedPostParameters,
     },
 };
@@ -155,17 +154,17 @@ impl SendSticker {
     ///
     /// # Arguments
     ///
-    /// * `chat_id` - Unique identifier of the target chat.
+    /// * `target` - Unique identifier of the target.
     /// * `sticker` - Sticker to send.
-    pub fn new<A, B>(chat_id: A, sticker: B) -> Self
+    pub fn new<A, B>(target: A, sticker: B) -> Self
     where
-        A: Into<ChatId>,
+        A: Into<SendTarget>,
         B: Into<InputFile>,
     {
         Self {
             sticker: sticker.into(),
             parameters: SendStickerParameters {
-                chat_id: Some(chat_id.into()),
+                send_target: Some(target.into()),
                 ..Default::default()
             },
         }
@@ -227,19 +226,6 @@ impl SendSticker {
         T: Into<String>,
     {
         self.parameters.emoji = Some(value.into());
-        self
-    }
-
-    /// Sets the new ephemeral message parameters.
-    ///
-    /// # Arguments
-    ///
-    /// * `value` - An object containing the parameters of the ephemeral message to send.
-    pub fn with_ephemeral_message_parameters<T>(mut self, value: T) -> Self
-    where
-        T: Into<EphemeralMessageParameters>,
-    {
-        self.parameters.ephemeral_message_parameters = Some(value.into());
         self
     }
 
@@ -321,11 +307,9 @@ impl SendSticker {
 struct SendStickerParameters {
     allow_paid_broadcast: Option<bool>,
     business_connection_id: Option<String>,
-    chat_id: Option<ChatId>,
     direct_messages_topic_id: Option<Integer>,
     disable_notification: Option<bool>,
     emoji: Option<String>,
-    ephemeral_message_parameters: Option<EphemeralMessageParameters>,
     message_effect_id: Option<String>,
     message_thread_id: Option<Integer>,
     protect_content: Option<bool>,
@@ -333,6 +317,8 @@ struct SendStickerParameters {
     reply_parameters: Option<ReplyParameters>,
     sticker: Option<String>,
     suggested_post_parameters: Option<SuggestedPostParameters>,
+    #[serde(flatten)]
+    send_target: Option<SendTarget>,
 }
 
 impl Method for SendSticker {

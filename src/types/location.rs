@@ -2,16 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     api::{Method, Payload, PayloadError},
-    types::{
-        ChatId,
-        EphemeralMessageParameters,
-        Float,
-        Integer,
-        Message,
-        ReplyMarkup,
-        ReplyParameters,
-        SuggestedPostParameters,
-    },
+    types::{Float, Integer, Message, ReplyMarkup, ReplyParameters, SendTarget, SuggestedPostParameters},
 };
 
 /// Represents a point on a map.
@@ -176,14 +167,14 @@ impl LocationAddress {
 #[serde_with::skip_serializing_none]
 #[derive(Clone, Debug, Serialize)]
 pub struct SendLocation {
-    chat_id: ChatId,
     latitude: Float,
     longitude: Float,
+    #[serde(flatten)]
+    send_target: SendTarget,
     allow_paid_broadcast: Option<bool>,
     business_connection_id: Option<String>,
     direct_messages_topic_id: Option<Integer>,
     disable_notification: Option<bool>,
-    ephemeral_message_parameters: Option<EphemeralMessageParameters>,
     heading: Option<Integer>,
     horizontal_accuracy: Option<Float>,
     live_period: Option<Integer>,
@@ -201,22 +192,21 @@ impl SendLocation {
     ///
     /// # Arguments
     ///
-    /// * `chat_id` - Unique identifier of the target chat.
+    /// * `target` - Unique identifier of the target.
     /// * `latitude` - Latitude.
     /// * `longitude` - Longitude.
-    pub fn new<T>(chat_id: T, latitude: Float, longitude: Float) -> Self
+    pub fn new<T>(target: T, latitude: Float, longitude: Float) -> Self
     where
-        T: Into<ChatId>,
+        T: Into<SendTarget>,
     {
         Self {
-            chat_id: chat_id.into(),
             latitude,
             longitude,
+            send_target: target.into(),
             allow_paid_broadcast: None,
             business_connection_id: None,
             direct_messages_topic_id: None,
             disable_notification: None,
-            ephemeral_message_parameters: None,
             heading: None,
             horizontal_accuracy: None,
             live_period: None,
@@ -273,19 +263,6 @@ impl SendLocation {
     ///   a user will receive a notification without sound.
     pub fn with_disable_notification(mut self, value: bool) -> Self {
         self.disable_notification = Some(value);
-        self
-    }
-
-    /// Sets the new ephemeral message parameters.
-    ///
-    /// # Arguments
-    ///
-    /// * `value` - An object containing the parameters of the ephemeral message to send.
-    pub fn with_ephemeral_message_parameters<T>(mut self, value: T) -> Self
-    where
-        T: Into<EphemeralMessageParameters>,
-    {
-        self.ephemeral_message_parameters = Some(value.into());
         self
     }
 

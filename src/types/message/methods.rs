@@ -5,7 +5,6 @@ use crate::{
     types::{
         ChatId,
         EditMessageResult,
-        EphemeralMessageParameters,
         Float,
         InlineKeyboardMarkup,
         InputMedia,
@@ -20,6 +19,7 @@ use crate::{
         MessageId,
         ReplyMarkup,
         ReplyParameters,
+        SendTarget,
         SuggestedPostParameters,
     },
 };
@@ -1283,14 +1283,14 @@ impl Method for ForwardMessages {
 #[serde_with::skip_serializing_none]
 #[derive(Clone, Debug, Serialize)]
 pub struct SendMessage {
-    chat_id: ChatId,
+    #[serde(flatten)]
+    send_target: SendTarget,
     #[serde(flatten)]
     text: InputText,
     allow_paid_broadcast: Option<bool>,
     business_connection_id: Option<String>,
     direct_messages_topic_id: Option<Integer>,
     disable_notification: Option<bool>,
-    ephemeral_message_parameters: Option<EphemeralMessageParameters>,
     link_preview_options: Option<LinkPreviewOptions>,
     message_effect_id: Option<String>,
     message_thread_id: Option<Integer>,
@@ -1305,21 +1305,20 @@ impl SendMessage {
     ///
     /// # Arguments
     ///
-    /// * `chat_id` - Unique identifier for the target chat.
+    /// * `target` - Unique identifier for the target.
     /// * `text` - Text of the message to be sent.
-    pub fn new<A, B>(chat_id: A, text: B) -> Self
+    pub fn new<A, B>(target: A, text: B) -> Self
     where
-        A: Into<ChatId>,
+        A: Into<SendTarget>,
         B: Into<InputText>,
     {
         Self {
-            chat_id: chat_id.into(),
+            send_target: target.into(),
             text: text.into(),
             allow_paid_broadcast: None,
             business_connection_id: None,
             direct_messages_topic_id: None,
             disable_notification: None,
-            ephemeral_message_parameters: None,
             link_preview_options: None,
             message_effect_id: None,
             message_thread_id: None,
@@ -1373,19 +1372,6 @@ impl SendMessage {
     ///   a user will receive a notification without sound.
     pub fn with_disable_notification(mut self, value: bool) -> Self {
         self.disable_notification = Some(value);
-        self
-    }
-
-    /// Sets the new ephemeral message parameters.
-    ///
-    /// # Arguments
-    ///
-    /// * `value` - An object containing the parameters of the ephemeral message to send.
-    pub fn with_ephemeral_message_parameters<T>(mut self, value: T) -> Self
-    where
-        T: Into<EphemeralMessageParameters>,
-    {
-        self.ephemeral_message_parameters = Some(value.into());
         self
     }
 

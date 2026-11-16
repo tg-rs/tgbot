@@ -13,7 +13,7 @@ async fn execute() {
     cx.execute_batch([
         (
             "send-animation-base",
-            SendAnimation::new(InputFile::file_id("file-id"), 1),
+            SendAnimation::new(1, InputFile::file_id("file-id")),
             |x| {
                 assert_eq!(x.id, 1);
                 assert_eq!(x.date, 0);
@@ -40,26 +40,31 @@ async fn execute() {
         ),
         (
             "send-animation-full",
-            SendAnimation::new(InputFile::file_id("file-id"), 1)
-                .with_allow_paid_broadcast(true)
-                .with_business_connection_id("id")
-                .with_caption(("Caption", ParseMode::Markdown))
-                .with_direct_messages_topic_id(1)
-                .with_disable_notification(true)
-                .with_duration(100)
-                .with_ephemeral_message_parameters(999)
-                .with_has_spoiler(true)
-                .with_height(300)
-                .with_message_effect_id("effect-id")
-                .with_message_thread_id(1)
-                .with_protect_content(true)
-                .with_reply_markup(ForceReply::new(true))
-                .with_reply_parameters(ReplyParameters::default().with_message_id(1))
-                .with_show_caption_above_media(true)
-                .with_suggested_post_parameters(SuggestedPostParameters::default())
-                .with_thumbnail_file(Cursor::new(b"file-data"))
-                .with_thumbnail_url("https://google.com/favicon.ico")
-                .with_width(200),
+            SendAnimation::new(
+                (
+                    ChatId::from(1),
+                    EphemeralMessageParameters::default().with_receiver_user_id(999),
+                ),
+                InputFile::file_id("file-id"),
+            )
+            .with_allow_paid_broadcast(true)
+            .with_business_connection_id("id")
+            .with_caption(("Caption", ParseMode::Markdown))
+            .with_direct_messages_topic_id(1)
+            .with_disable_notification(true)
+            .with_duration(100)
+            .with_has_spoiler(true)
+            .with_height(300)
+            .with_message_effect_id("effect-id")
+            .with_message_thread_id(1)
+            .with_protect_content(true)
+            .with_reply_markup(ForceReply::new(true))
+            .with_reply_parameters(ReplyParameters::default().with_message_id(1))
+            .with_show_caption_above_media(true)
+            .with_suggested_post_parameters(SuggestedPostParameters::default())
+            .with_thumbnail_file(Cursor::new(b"file-data"))
+            .with_thumbnail_url("https://google.com/favicon.ico")
+            .with_width(200),
             |x| {
                 if let MessageData::Animation(data) = x.data {
                     assert_eq!(data.file_id, "file-id");
@@ -83,7 +88,7 @@ async fn execute() {
         ),
         (
             "send-animation-thumbnail-file",
-            SendAnimation::new(InputFile::file_id("file-id"), 1)
+            SendAnimation::new(1, InputFile::file_id("file-id"))
                 .with_thumbnail_url("https://google.com/favicon.ico")
                 .with_thumbnail_file(Cursor::new(b"file-data")),
             |x| {
@@ -98,7 +103,7 @@ async fn execute() {
         ),
         (
             "send-animation-caption-entities",
-            SendAnimation::new(InputFile::file_id("file-id"), 1).with_caption(
+            SendAnimation::new(1, InputFile::file_id("file-id")).with_caption(
                 InputText::from("caption")
                     .with_format(ParseMode::Markdown)
                     .with_format([TextEntity::bold(0..10)]),
@@ -115,7 +120,7 @@ async fn execute() {
         ),
         (
             "send-animation-caption-parse-mode",
-            SendAnimation::new(InputFile::file_id("file-id"), 1).with_caption(
+            SendAnimation::new(1, InputFile::file_id("file-id")).with_caption(
                 InputText::from("caption")
                     .with_format([TextEntity::bold(0..10)])
                     .with_format(ParseMode::MarkdownV2),

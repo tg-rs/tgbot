@@ -2,15 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     api::{Method, Payload, PayloadError},
-    types::{
-        ChatId,
-        EphemeralMessageParameters,
-        Integer,
-        Message,
-        ReplyMarkup,
-        ReplyParameters,
-        SuggestedPostParameters,
-    },
+    types::{Integer, Message, ReplyMarkup, ReplyParameters, SendTarget, SuggestedPostParameters},
 };
 
 /// Represents a phone contact.
@@ -91,14 +83,12 @@ impl Contact {
 #[serde_with::skip_serializing_none]
 #[derive(Clone, Debug, Serialize)]
 pub struct SendContact {
-    chat_id: ChatId,
     first_name: String,
     phone_number: String,
     allow_paid_broadcast: Option<bool>,
     business_connection_id: Option<String>,
     direct_messages_topic_id: Option<Integer>,
     disable_notification: Option<bool>,
-    ephemeral_message_parameters: Option<EphemeralMessageParameters>,
     last_name: Option<String>,
     message_effect_id: Option<String>,
     message_thread_id: Option<Integer>,
@@ -107,6 +97,8 @@ pub struct SendContact {
     reply_parameters: Option<ReplyParameters>,
     suggested_post_parameters: Option<SuggestedPostParameters>,
     vcard: Option<String>,
+    #[serde(flatten)]
+    send_target: SendTarget,
 }
 
 impl SendContact {
@@ -114,24 +106,22 @@ impl SendContact {
     ///
     /// # Arguments
     ///
-    /// * `chat_id` - Unique identifier of the target chat.
+    /// * `target` - Unique identifier of the target.
     /// * `first_name` - First name.
     /// * `phone_number` - Phone number.
-    pub fn new<A, B, C>(chat_id: A, first_name: B, phone_number: C) -> Self
+    pub fn new<A, B, C>(target: A, first_name: B, phone_number: C) -> Self
     where
-        A: Into<ChatId>,
+        A: Into<SendTarget>,
         B: Into<String>,
         C: Into<String>,
     {
         SendContact {
-            chat_id: chat_id.into(),
             first_name: first_name.into(),
             phone_number: phone_number.into(),
             allow_paid_broadcast: None,
             business_connection_id: None,
             direct_messages_topic_id: None,
             disable_notification: None,
-            ephemeral_message_parameters: None,
             last_name: None,
             message_effect_id: None,
             message_thread_id: None,
@@ -140,6 +130,7 @@ impl SendContact {
             reply_parameters: None,
             suggested_post_parameters: None,
             vcard: None,
+            send_target: target.into(),
         }
     }
 
@@ -186,19 +177,6 @@ impl SendContact {
     ///   a user will receive a notification without sound.
     pub fn with_disable_notification(mut self, value: bool) -> Self {
         self.disable_notification = Some(value);
-        self
-    }
-
-    /// Sets the new ephemeral message parameters.
-    ///
-    /// # Arguments
-    ///
-    /// * `value` - An object containing the parameters of the ephemeral message to send.
-    pub fn with_ephemeral_message_parameters<T>(mut self, value: T) -> Self
-    where
-        T: Into<EphemeralMessageParameters>,
-    {
-        self.ephemeral_message_parameters = Some(value.into());
         self
     }
 

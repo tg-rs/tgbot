@@ -1,10 +1,11 @@
 use serde::{Deserialize, Serialize};
 
 pub(crate) use self::boolean::True;
-pub use self::parse_mode::*;
+pub use self::{parse_mode::*, send::*};
 
 mod boolean;
 mod parse_mode;
+mod send;
 
 /// Represents a Telegram Integer type
 pub type Integer = i64;

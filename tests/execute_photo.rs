@@ -30,21 +30,26 @@ async fn execute() {
         ),
         (
             "send-photo-all",
-            SendPhoto::new(1, InputFile::file_id("file-id"))
-                .with_allow_paid_broadcast(true)
-                .with_business_connection_id("id")
-                .with_caption(("Caption", ParseMode::Markdown))
-                .with_direct_messages_topic_id(1)
-                .with_disable_notification(true)
-                .with_ephemeral_message_parameters(999)
-                .with_has_spoiler(true)
-                .with_message_effect_id("effect-id")
-                .with_message_thread_id(1)
-                .with_protect_content(true)
-                .with_reply_markup(ForceReply::new(true))
-                .with_reply_parameters(ReplyParameters::default().with_message_id(1))
-                .with_show_caption_above_media(true)
-                .with_suggested_post_parameters(SuggestedPostParameters::default()),
+            SendPhoto::new(
+                (
+                    ChatId::from(1),
+                    EphemeralMessageParameters::default().with_receiver_user_id(999),
+                ),
+                InputFile::file_id("file-id"),
+            )
+            .with_allow_paid_broadcast(true)
+            .with_business_connection_id("id")
+            .with_caption(("Caption", ParseMode::Markdown))
+            .with_direct_messages_topic_id(1)
+            .with_disable_notification(true)
+            .with_has_spoiler(true)
+            .with_message_effect_id("effect-id")
+            .with_message_thread_id(1)
+            .with_protect_content(true)
+            .with_reply_markup(ForceReply::new(true))
+            .with_reply_parameters(ReplyParameters::default().with_message_id(1))
+            .with_show_caption_above_media(true)
+            .with_suggested_post_parameters(SuggestedPostParameters::default()),
             |x| {
                 assert_eq!(x.id, 1);
                 if let MessageData::Photo(photo) = x.data {

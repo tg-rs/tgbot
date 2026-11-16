@@ -2,17 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     api::{Method, Payload, PayloadError},
-    types::{
-        ChatId,
-        EphemeralMessageParameters,
-        Float,
-        Integer,
-        Location,
-        Message,
-        ReplyMarkup,
-        ReplyParameters,
-        SuggestedPostParameters,
-    },
+    types::{Float, Integer, Location, Message, ReplyMarkup, ReplyParameters, SendTarget, SuggestedPostParameters},
 };
 
 /// Represents a venue.
@@ -126,16 +116,16 @@ impl Venue {
 #[serde_with::skip_serializing_none]
 #[derive(Clone, Debug, Serialize)]
 pub struct SendVenue {
-    chat_id: ChatId,
+    address: String,
     latitude: Float,
     longitude: Float,
+    #[serde(flatten)]
+    send_target: SendTarget,
     title: String,
-    address: String,
     allow_paid_broadcast: Option<bool>,
     business_connection_id: Option<String>,
     direct_messages_topic_id: Option<Integer>,
     disable_notification: Option<bool>,
-    ephemeral_message_parameters: Option<EphemeralMessageParameters>,
     foursquare_id: Option<String>,
     foursquare_type: Option<String>,
     google_place_id: Option<String>,
@@ -153,28 +143,27 @@ impl SendVenue {
     ///
     /// # Arguments
     ///
-    /// * `chat_id` - Unique identifier of the target chat.
+    /// * `target` - Unique identifier of the target.
     /// * `latitude` - Latitude of the venue.
     /// * `longitude` - Longitude of the venue.
     /// * `title` - Name of the venue.
     /// * `address` - Address of the venue.
-    pub fn new<A, B, C>(chat_id: A, latitude: Float, longitude: Float, title: B, address: C) -> Self
+    pub fn new<A, B, C>(target: A, latitude: Float, longitude: Float, title: B, address: C) -> Self
     where
-        A: Into<ChatId>,
+        A: Into<SendTarget>,
         B: Into<String>,
         C: Into<String>,
     {
         Self {
-            chat_id: chat_id.into(),
+            address: address.into(),
             latitude,
             longitude,
+            send_target: target.into(),
             title: title.into(),
-            address: address.into(),
             allow_paid_broadcast: None,
             business_connection_id: None,
             direct_messages_topic_id: None,
             disable_notification: None,
-            ephemeral_message_parameters: None,
             foursquare_id: None,
             foursquare_type: None,
             google_place_id: None,
@@ -231,19 +220,6 @@ impl SendVenue {
     ///   a user will receive a notification without sound.
     pub fn with_disable_notification(mut self, value: bool) -> Self {
         self.disable_notification = Some(value);
-        self
-    }
-
-    /// Sets the new ephemeral message parameters.
-    ///
-    /// # Arguments
-    ///
-    /// * `value` - An object containing the parameters of the ephemeral message to send.
-    pub fn with_ephemeral_message_parameters<T>(mut self, value: T) -> Self
-    where
-        T: Into<EphemeralMessageParameters>,
-    {
-        self.ephemeral_message_parameters = Some(value.into());
         self
     }
 

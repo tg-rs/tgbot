@@ -23,22 +23,32 @@ async fn execute() {
         }),
         (
             "send-venue-all",
-            SendVenue::new(1, 2.0, 3.0, "title", "addr")
-                .with_foursquare_id("f-id")
-                .with_foursquare_type("f-type")
-                .with_google_place_id("g-id")
-                .with_google_place_type("g-type")
-                .with_allow_paid_broadcast(true)
-                .with_business_connection_id("id")
-                .with_direct_messages_topic_id(1)
-                .with_disable_notification(true)
-                .with_ephemeral_message_parameters(EphemeralMessageParameters::from(999).with_callback_query_id("cqid"))
-                .with_protect_content(true)
-                .with_message_effect_id("effect-id")
-                .with_message_thread_id(1)
-                .with_reply_markup(ForceReply::new(true))
-                .with_reply_parameters(ReplyParameters::default().with_message_id(1))
-                .with_suggested_post_parameters(SuggestedPostParameters::default()),
+            SendVenue::new(
+                (
+                    ChatId::from(1),
+                    EphemeralMessageParameters::default()
+                        .with_receiver_user_id(999)
+                        .with_callback_query_id("cqid"),
+                ),
+                2.0,
+                3.0,
+                "title",
+                "addr",
+            )
+            .with_foursquare_id("f-id")
+            .with_foursquare_type("f-type")
+            .with_google_place_id("g-id")
+            .with_google_place_type("g-type")
+            .with_allow_paid_broadcast(true)
+            .with_business_connection_id("id")
+            .with_direct_messages_topic_id(1)
+            .with_disable_notification(true)
+            .with_protect_content(true)
+            .with_message_effect_id("effect-id")
+            .with_message_thread_id(1)
+            .with_reply_markup(ForceReply::new(true))
+            .with_reply_parameters(ReplyParameters::default().with_message_id(1))
+            .with_suggested_post_parameters(SuggestedPostParameters::default()),
             |x| {
                 assert_eq!(x.id, 1);
                 if let MessageData::Venue(data) = x.data {

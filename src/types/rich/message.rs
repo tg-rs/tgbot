@@ -4,8 +4,6 @@ use super::block::RichBlock;
 use crate::{
     api::{Form, Method, Payload, PayloadError, WriteForm},
     types::{
-        ChatId,
-        EphemeralMessageParameters,
         InputMedia,
         InputMediaData,
         InputRichBlock,
@@ -14,6 +12,7 @@ use crate::{
         Message,
         ReplyMarkup,
         ReplyParameters,
+        SendTarget,
         SuggestedPostParameters,
     },
 };
@@ -198,7 +197,6 @@ struct InputRichMessageMedia {
 /// then the bot must have the right to send the media to the chat.
 #[derive(Debug)]
 pub struct SendRichMessage {
-    chat_id: ChatId,
     rich_message: InputRichMessage,
     parameters: SendRichMessageParameters,
 }
@@ -208,16 +206,18 @@ impl SendRichMessage {
     ///
     /// # Arguments
     ///
-    /// * `chat_id` - Unique identifier of the target chat.
+    /// * `target` - Unique identifier of the target.
     /// * `rich_message` - The message to be sent.
-    pub fn new<T>(chat_id: T, rich_message: InputRichMessage) -> Self
+    pub fn new<T>(target: T, rich_message: InputRichMessage) -> Self
     where
-        T: Into<ChatId>,
+        T: Into<SendTarget>,
     {
         Self {
-            chat_id: chat_id.into(),
             rich_message,
-            parameters: SendRichMessageParameters::default(),
+            parameters: SendRichMessageParameters {
+                send_target: Some(target.into()),
+                ..Default::default()
+            },
         }
     }
 
@@ -265,19 +265,6 @@ impl SendRichMessage {
     ///   a user will receive a notification without sound.
     pub fn with_disable_notification(mut self, value: bool) -> Self {
         self.parameters.disable_notification = Some(value);
-        self
-    }
-
-    /// Sets the new ephemeral message parameters.
-    ///
-    /// # Arguments
-    ///
-    /// * `value` - An object containing the parameters of the ephemeral message to send.
-    pub fn with_ephemeral_message_parameters<T>(mut self, value: T) -> Self
-    where
-        T: Into<EphemeralMessageParameters>,
-    {
-        self.parameters.ephemeral_message_parameters = Some(value.into());
         self
     }
 
@@ -357,19 +344,19 @@ impl SendRichMessage {
 #[serde_with::skip_serializing_none]
 #[derive(Debug, Default, Serialize)]
 struct SendRichMessageParameters {
-    chat_id: Option<ChatId>,
     rich_message: Option<InputRichMessageData>,
     allow_paid_broadcast: Option<bool>,
     business_connection_id: Option<String>,
     direct_messages_topic_id: Option<Integer>,
     disable_notification: Option<bool>,
-    ephemeral_message_parameters: Option<EphemeralMessageParameters>,
     message_effect_id: Option<String>,
     message_thread_id: Option<Integer>,
     protect_content: Option<bool>,
     reply_markup: Option<ReplyMarkup>,
     reply_parameters: Option<ReplyParameters>,
     suggested_post_parameters: Option<SuggestedPostParameters>,
+    #[serde(flatten)]
+    send_target: Option<SendTarget>,
 }
 
 impl Method for SendRichMessage {
@@ -377,12 +364,10 @@ impl Method for SendRichMessage {
 
     fn into_payload(self) -> Result<Payload, PayloadError> {
         let Self {
-            chat_id,
             rich_message,
             mut parameters,
         } = self;
         let mut form = Form::default();
-        parameters.chat_id = Some(chat_id);
         parameters.rich_message = Some(rich_message.write(&mut form));
         parameters.serialize(&mut form)?;
         Payload::form("sendRichMessage", form)

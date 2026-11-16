@@ -34,24 +34,29 @@ async fn execute() {
         ),
         (
             "send-audio-full",
-            SendAudio::new(1, InputFile::file_id("file-id"))
-                .with_allow_paid_broadcast(true)
-                .with_business_connection_id("id")
-                .with_caption(("Caption", ParseMode::Markdown))
-                .with_direct_messages_topic_id(1)
-                .with_disable_notification(true)
-                .with_duration(100)
-                .with_ephemeral_message_parameters(999)
-                .with_message_effect_id("effect-id")
-                .with_message_thread_id(1)
-                .with_performer("Performer")
-                .with_protect_content(true)
-                .with_reply_markup(ForceReply::new(true))
-                .with_reply_parameters(ReplyParameters::default().with_message_id(1))
-                .with_suggested_post_parameters(SuggestedPostParameters::default())
-                .with_thumbnail_file(Cursor::new(b"thumbnail-file-data"))
-                .with_thumbnail_url("https://google.com/favicon.ico")
-                .with_title("Title"),
+            SendAudio::new(
+                (
+                    ChatId::from(1),
+                    EphemeralMessageParameters::default().with_receiver_user_id(999),
+                ),
+                InputFile::file_id("file-id"),
+            )
+            .with_allow_paid_broadcast(true)
+            .with_business_connection_id("id")
+            .with_caption(("Caption", ParseMode::Markdown))
+            .with_direct_messages_topic_id(1)
+            .with_disable_notification(true)
+            .with_duration(100)
+            .with_message_effect_id("effect-id")
+            .with_message_thread_id(1)
+            .with_performer("Performer")
+            .with_protect_content(true)
+            .with_reply_markup(ForceReply::new(true))
+            .with_reply_parameters(ReplyParameters::default().with_message_id(1))
+            .with_suggested_post_parameters(SuggestedPostParameters::default())
+            .with_thumbnail_file(Cursor::new(b"thumbnail-file-data"))
+            .with_thumbnail_url("https://google.com/favicon.ico")
+            .with_title("Title"),
             |x| {
                 assert_eq!(x.id, 1);
                 if let MessageData::Audio(audio) = x.data {

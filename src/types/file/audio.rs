@@ -3,8 +3,6 @@ use serde::{Deserialize, Serialize};
 use crate::{
     api::{Form, Method, Payload, PayloadError, WriteForm},
     types::{
-        ChatId,
-        EphemeralMessageParameters,
         InputFile,
         InputFileReader,
         InputTextCaption,
@@ -13,6 +11,7 @@ use crate::{
         PhotoSize,
         ReplyMarkup,
         ReplyParameters,
+        SendTarget,
         SuggestedPostParameters,
     },
 };
@@ -63,18 +62,18 @@ impl SendAudio {
     ///
     /// # Arguments
     ///
-    /// * `chat_id` - Unique identifier of the target chat.
+    /// * `target` - Unique identifier of the target.
     /// * `audio` - Audio file to send.
-    pub fn new<C, A>(chat_id: C, audio: A) -> Self
+    pub fn new<A, B>(target: A, audio: B) -> Self
     where
-        C: Into<ChatId>,
-        A: Into<InputFile>,
+        A: Into<SendTarget>,
+        B: Into<InputFile>,
     {
         Self {
             audio: audio.into(),
             thumbnail: None,
             parameters: SendAudioParameters {
-                chat_id: Some(chat_id.into()),
+                send_target: Some(target.into()),
                 ..Default::default()
             },
         }
@@ -146,19 +145,6 @@ impl SendAudio {
     /// * `value` - Duration in seconds.
     pub fn with_duration(mut self, value: Integer) -> Self {
         self.parameters.duration = Some(value);
-        self
-    }
-
-    /// Sets the new ephemeral message parameters.
-    ///
-    /// # Arguments
-    ///
-    /// * `value` - An object containing the parameters of the ephemeral message to send.
-    pub fn with_ephemeral_message_parameters<T>(mut self, value: T) -> Self
-    where
-        T: Into<EphemeralMessageParameters>,
-    {
-        self.parameters.ephemeral_message_parameters = Some(value.into());
         self
     }
 
@@ -303,11 +289,9 @@ struct SendAudioParameters {
     business_connection_id: Option<String>,
     #[serde(flatten)]
     caption: Option<InputTextCaption>,
-    chat_id: Option<ChatId>,
     direct_messages_topic_id: Option<Integer>,
     disable_notification: Option<bool>,
     duration: Option<Integer>,
-    ephemeral_message_parameters: Option<EphemeralMessageParameters>,
     message_effect_id: Option<String>,
     message_thread_id: Option<Integer>,
     performer: Option<String>,
@@ -317,6 +301,8 @@ struct SendAudioParameters {
     suggested_post_parameters: Option<SuggestedPostParameters>,
     thumbnail: Option<String>,
     title: Option<String>,
+    #[serde(flatten)]
+    send_target: Option<SendTarget>,
 }
 
 impl Method for SendAudio {

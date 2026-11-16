@@ -18,21 +18,11 @@ use crate::{
 
 /// Ephemeral message edit parameters.
 #[serde_with::skip_serializing_none]
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct EphemeralMessageParameters {
-    receiver_user_id: Integer,
+    receiver_user_id: Option<Integer>,
     callback_query_id: Option<String>,
     replace_callback_query_message: Option<bool>,
-}
-
-impl From<Integer> for EphemeralMessageParameters {
-    fn from(value: Integer) -> Self {
-        Self {
-            receiver_user_id: value,
-            callback_query_id: None,
-            replace_callback_query_message: None,
-        }
-    }
 }
 
 impl EphemeralMessageParameters {
@@ -41,6 +31,15 @@ impl EphemeralMessageParameters {
     /// # Arguments
     ///
     /// * `value` - Identifier of the callback query which triggered the message.
+    ///
+    /// If specified and `receiver_user_id` is omitted,
+    /// then the message is sent as an ephemeral reply
+    /// to the callback query and will be shown only to the user who pressed the button.
+    ///
+    /// Ephemeral replies can't be sent to callback queries from messages
+    /// in channel direct messages chats.
+    ///
+    /// The bot must still answer the callback query using [`crate::types::AnswerCallbackQuery`].
     pub fn with_callback_query_id<T>(mut self, value: T) -> Self
     where
         T: Into<String>,
@@ -56,9 +55,32 @@ impl EphemeralMessageParameters {
     /// * `value` - Whether the ephemeral message must be shown in place of the original message.
     ///
     /// Must be false for callback queries from ephemeral messages,
-    /// which must be edited using regular editEphemeralMessage methods.
+    /// which must be edited using regular `EditEphemeralMessage*` methods.
     pub fn with_replace_callback_query_message(mut self, value: bool) -> Self {
         self.replace_callback_query_message = Some(value);
+        self
+    }
+
+    /// Sets a new receiver user ID.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Identifier of the user who will receive the message.
+    ///
+    /// Required unless the message is sent as an ephemeral reply to a callback query.
+    ///
+    /// If omitted, then the parameter `chat_id` of the method is ignored.
+    ///
+    /// If specified together with `callback_query_id`,
+    /// then it must be the identifier of the user who pressed the button.
+    ///
+    /// Must be omitted for messages sent in chats where the bot isn't a member,
+    /// unless the message is a reply to an ephemeral message.
+    ///
+    /// It is not guaranteed that the user will receive the message,
+    /// especially if they are offline.
+    pub fn with_receiver_user_id(mut self, value: Integer) -> Self {
+        self.receiver_user_id = Some(value);
         self
     }
 }

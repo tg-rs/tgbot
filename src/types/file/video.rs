@@ -3,8 +3,6 @@ use serde::{Deserialize, Serialize};
 use crate::{
     api::{Form, Method, Payload, PayloadError, WriteForm},
     types::{
-        ChatId,
-        EphemeralMessageParameters,
         InputFile,
         InputFileReader,
         InputTextCaption,
@@ -13,6 +11,7 @@ use crate::{
         PhotoSize,
         ReplyMarkup,
         ReplyParameters,
+        SendTarget,
         SuggestedPostParameters,
     },
 };
@@ -91,11 +90,11 @@ impl SendVideo {
     ///
     /// # Arguments
     ///
-    /// * `chat_id` - Unique identifier of the target chat.
+    /// * `target` - Unique identifier of the target.
     /// * `video` - Video to send.
-    pub fn new<A, B>(chat_id: A, video: B) -> Self
+    pub fn new<A, B>(target: A, video: B) -> Self
     where
-        A: Into<ChatId>,
+        A: Into<SendTarget>,
         B: Into<InputFile>,
     {
         Self {
@@ -103,7 +102,7 @@ impl SendVideo {
             cover: None,
             thumbnail: None,
             parameters: SendVideoParameters {
-                chat_id: Some(chat_id.into()),
+                send_target: Some(target.into()),
                 ..Default::default()
             },
         }
@@ -190,19 +189,6 @@ impl SendVideo {
     /// * `value` - Duration in seconds.
     pub fn with_duration(mut self, value: Integer) -> Self {
         self.parameters.duration = Some(value);
-        self
-    }
-
-    /// Sets the new ephemeral message parameters.
-    ///
-    /// # Arguments
-    ///
-    /// * `value` - An object containing the parameters of the ephemeral message to send.
-    pub fn with_ephemeral_message_parameters<T>(mut self, value: T) -> Self
-    where
-        T: Into<EphemeralMessageParameters>,
-    {
-        self.parameters.ephemeral_message_parameters = Some(value.into());
         self
     }
 
@@ -381,12 +367,10 @@ struct SendVideoParameters {
     business_connection_id: Option<String>,
     #[serde(flatten)]
     caption: Option<InputTextCaption>,
-    chat_id: Option<ChatId>,
     cover: Option<String>,
     direct_messages_topic_id: Option<Integer>,
     disable_notification: Option<bool>,
     duration: Option<Integer>,
-    ephemeral_message_parameters: Option<EphemeralMessageParameters>,
     has_spoiler: Option<bool>,
     height: Option<Integer>,
     message_effect_id: Option<String>,
@@ -401,6 +385,8 @@ struct SendVideoParameters {
     thumbnail: Option<String>,
     video: Option<String>,
     width: Option<Integer>,
+    #[serde(flatten)]
+    send_target: Option<SendTarget>,
 }
 
 impl Method for SendVideo {

@@ -84,9 +84,15 @@
         "model_custom_emoji_id": "test",
         "symbol_custom_emoji_id": "test",
         "light_theme_main_color": 7,
-        "light_theme_other_colors": [8, 9],
+        "light_theme_other_colors": [
+          8,
+          9
+        ],
         "dark_theme_main_color": 7,
-        "dark_theme_other_colors": [8, 9]
+        "dark_theme_other_colors": [
+          8,
+          9
+        ]
       },
       "paid_message_star_count": 1,
       "has_aggressive_anti_spam_enabled": true,
@@ -105,6 +111,51 @@
       "community": {
         "id": 1,
         "name": "Test"
+      },
+      "share_theme": {
+        "type": "unique_gift",
+        "gift": {
+          "backdrop": {
+            "colors": {
+              "center_color": 0,
+              "edge_color": 1,
+              "symbol_color": 2,
+              "text_color": 3
+            },
+            "name": "test",
+            "rarity_per_mille": 1
+          },
+          "base_name": "test",
+          "gift_id": "test",
+          "model": {
+            "name": "test",
+            "rarity_per_mille": 1,
+            "sticker": {
+              "file_id": "test",
+              "file_unique_id": "test",
+              "height": 512,
+              "is_animated": false,
+              "is_video": false,
+              "type": "regular",
+              "width": 512
+            }
+          },
+          "name": "test",
+          "number": 0,
+          "symbol": {
+            "name": "test",
+            "rarity_per_mille": 1,
+            "sticker": {
+              "file_id": "test",
+              "file_unique_id": "test",
+              "height": 512,
+              "is_animated": false,
+              "is_video": false,
+              "type": "regular",
+              "width": 512
+            }
+          }
+        }
       }
     }
   }

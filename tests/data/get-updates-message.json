@@ -84,7 +84,13 @@
               }
             ],
             "position": 0,
-            "is_manual": true
+            "is_manual": true,
+            "rich_texts": [
+              {
+                "type": "bold",
+                "text": "test"
+              }
+            ]
           },
           "audio": {
             "duration": 243,
@@ -2610,6 +2616,51 @@
               "name": "test"
             }
           }
+        }
+      },
+      {
+        "update_id": 1,
+        "message": {
+          "chat": {
+            "type": "supergroup",
+            "id": 1,
+            "title": "Chat"
+          },
+          "date": 1,
+          "has_protected_content": false,
+          "message_id": 1,
+          "is_automatic_forward": false,
+          "from": {
+            "first_name": "User",
+            "id": 1,
+            "is_bot": false
+          },
+          "ton_wallet_transfer": {
+            "community": {
+              "id": 1,
+              "name": "test"
+            }
+          }
+        }
+      },
+      {
+        "update_id": 1,
+        "message": {
+          "chat": {
+            "type": "supergroup",
+            "id": 1,
+            "title": "Chat"
+          },
+          "date": 1,
+          "has_protected_content": false,
+          "message_id": 1,
+          "is_automatic_forward": false,
+          "from": {
+            "first_name": "User",
+            "id": 1,
+            "is_bot": false
+          },
+          "paid_messages_waived": {}
         }
       }
     ]

@@ -533,6 +533,37 @@
           "longitude": 2.0,
           "title": "title",
           "type": "location"
+        },
+        {
+          "id": "id",
+          "input_message_content": {
+            "html": "code",
+            "allow_queries": true,
+            "caption": "caption",
+            "chat_data": "chat-data",
+            "height": 100,
+            "is_shared": true,
+            "public_data": "pub-data",
+            "show_caption_above_media": true,
+            "width": 100
+          },
+          "latitude": 1.0,
+          "longitude": 2.0,
+          "title": "title",
+          "type": "location"
+        },
+        {
+          "id": "id",
+          "input_message_content": {
+            "widget_id": "wid",
+            "caption": "caption",
+            "chat_data": "chat-data",
+            "show_caption_above_media": true
+          },
+          "latitude": 1.0,
+          "longitude": 2.0,
+          "title": "title",
+          "type": "location"
         }
       ]
     }

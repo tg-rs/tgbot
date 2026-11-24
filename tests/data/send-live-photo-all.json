@@ -3,7 +3,9 @@
   "url_path": "sendLivePhoto",
   "req_body": {
     "multipart": {
-      "chat_id": 1,
+      "ephemeral_message_parameters": {
+        "callback_query_id": "cid"
+      },
       "live_photo": "file-id",
       "photo": "photo-id",
       "allow_paid_broadcast": true,
@@ -12,9 +14,6 @@
       "parse_mode": "Markdown",
       "direct_messages_topic_id": 1,
       "disable_notification": false,
-      "ephemeral_message_parameters": {
-        "receiver_user_id": 999
-      },
       "has_spoiler": false,
       "message_effect_id": "eid",
       "message_thread_id": 10,
@@ -30,7 +29,12 @@
         "ephemeral_message_id": 3,
         "poll_option_id": "test",
         "quote_position": 0,
-        "quote": "test"
+        "quote_rich_texts": [
+          {
+            "type": "bold",
+            "text": "test"
+          }
+        ]
       },
       "show_caption_above_media": true,
       "suggested_post_parameters": {

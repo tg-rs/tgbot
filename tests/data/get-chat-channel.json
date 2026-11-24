@@ -34,7 +34,12 @@
         "has_protected_content": false
       },
       "has_aggressive_anti_spam_enabled": true,
-      "linked_chat_id": 2
+      "linked_chat_id": 2,
+      "share_theme": {
+        "type": "emoji",
+        "emojis": [],
+        "background_backdrop_id": 1
+      }
     }
   }
 }

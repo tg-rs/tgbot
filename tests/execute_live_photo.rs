@@ -31,10 +31,7 @@ async fn execute() {
         (
             "send-live-photo-all",
             SendLivePhoto::new(
-                (
-                    ChatId::from(1),
-                    EphemeralMessageParameters::default().with_receiver_user_id(999),
-                ),
+                SendTarget::callback_query("cid"),
                 InputFile::file_id("file-id"),
                 InputFile::file_id("photo-id"),
             )
@@ -56,7 +53,7 @@ async fn execute() {
                     .with_checklist_task_id(2)
                     .with_ephemeral_message_id(3)
                     .with_poll_option_id("test")
-                    .with_quote(ReplyQuote::text("test").with_position(0)),
+                    .with_quote(ReplyQuote::rich_texts([RichText::bold("test")]).with_position(0)),
             )
             .with_show_caption_above_media(true)
             .with_suggested_post_parameters(

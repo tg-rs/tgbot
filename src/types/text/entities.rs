@@ -532,7 +532,7 @@ mod tests {
             "message_id": 1, "date": 0,
             "from": {"id": 1, "first_name": "firstname", "is_bot": false},
             "chat": {"id": 1, "type": "supergroup", "title": "super-group-title"},
-            "text": "b /c $c cd u@h.z #h i @m p pre l tm url u s sx pre 🤡 bq ebq 20:20 0",
+            "text": "b /c $c cd u@h.z #h i @m p pre l tm url u s sx pre 🤡 bq ebq 20:20 0 1 2",
             "entities": [
                 {"type": "bold", "offset": 0, "length": 1},
                 {"type": "bot_command", "offset": 3, "length": 2},
@@ -565,6 +565,8 @@ mod tests {
                 {"type": "expandable_blockquote", "offset": 58, "length": 3},
                 {"type": "date_time", "offset": 62, "length": 5},
                 {"type": "date_time", "offset": 68, "length": 1, "unix_time": 0, "date_time_format": "r"},
+                {"type": "bank_card_number", "offset": 70, "length": 1},
+                {"type": "ton_address", "offset": 72, "length": 1},
             ]
         });
         let msg: Message = serde_json::from_value(input).unwrap();
@@ -617,6 +619,8 @@ mod tests {
                         unix_time: Some(0),
                         format: Some(String::from("r"))
                     },
+                    TextEntity::BankCardNumber(TextEntityPosition { offset: 70, length: 1 }),
+                    TextEntity::TonAddress(TextEntityPosition { offset: 72, length: 1 }),
                 ],
                 entities
             );
@@ -650,6 +654,14 @@ mod tests {
     #[test]
     fn serialize() {
         for (entity, expected) in vec![
+            (
+                TextEntity::bank_card_number(0..10),
+                serde_json::json!({
+                    "type": "bank_card_number",
+                    "offset": 0,
+                    "length": 10
+                }),
+            ),
             (
                 TextEntity::Blockquote(TextEntityPosition { offset: 0, length: 10 }),
                 serde_json::json!({
@@ -830,6 +842,14 @@ mod tests {
                         "first_name": "test",
                         "is_bot": false
                     }
+                }),
+            ),
+            (
+                TextEntity::ton_address(0..2),
+                serde_json::json!({
+                    "type": "ton_address",
+                    "offset": 0,
+                    "length": 2
                 }),
             ),
             (

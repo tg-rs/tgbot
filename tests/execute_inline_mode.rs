@@ -305,6 +305,27 @@ async fn execute() {
                             ),
                         ),
                     ),
+                    InlineQueryResult::from(
+                        InlineQueryResultLocation::new("id", 1.0, 2.0, "title").with_input_message_content(
+                            InputMessageContentWidget::new("code")
+                                .with_allow_queries(true)
+                                .with_caption("caption")
+                                .with_chat_data("chat-data")
+                                .with_height(100)
+                                .with_is_shared(true)
+                                .with_public_data("pub-data")
+                                .with_show_caption_above_media(true)
+                                .with_width(100),
+                        ),
+                    ),
+                    InlineQueryResult::from(
+                        InlineQueryResultLocation::new("id", 1.0, 2.0, "title").with_input_message_content(
+                            InputMessageContentSharedWidget::new("wid")
+                                .with_caption("caption")
+                                .with_chat_data("chat-data")
+                                .with_show_caption_above_media(true),
+                        ),
+                    ),
                 ],
             )
             .with_button(InlineQueryResultsButton::for_start_parameter("text", "param"))

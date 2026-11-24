@@ -232,6 +232,7 @@ async fn execute() {
                     InputRichBlock::expandable_block_quotation("test", None::<&str>),
                     InputRichBlock::expandable_block_quotation("test", Some("credit")),
                     InputRichBlock::document(InputFile::file_id("test"), None::<&str>),
+                    InputRichBlock::paragraph(RichText::ton_address("test", "addr")),
                 ]),
             ),
             |x| {
@@ -387,6 +388,18 @@ async fn execute() {
                     };
                     assert_eq!(document.document.file_id, "file-id");
                     assert!(document.caption.is_none());
+
+                    let RichBlock::Paragraph(text) = &data.blocks[31] else {
+                        panic!("not a paragraph");
+                    };
+                    let RichText::TonAddress(ton_address) = text else {
+                        panic!("not a ton address")
+                    };
+                    let RichText::PlainText(text) = &*ton_address.text else {
+                        panic!("not a plain text");
+                    };
+                    assert_eq!(text, "test");
+                    assert_eq!(ton_address.value, "addr");
                 } else {
                     panic!("Got an unexpected message data: {:?}", x.data);
                 }

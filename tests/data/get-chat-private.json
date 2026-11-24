@@ -70,6 +70,49 @@
         "file_id": "fid",
         "file_unique_id": "uid",
         "duration": 60
+      },
+      "share_theme": {
+        "type": "emoji",
+        "emojis": [
+          {
+            "type": "custom_emoji",
+            "custom_emoji_id": "test"
+          },
+          {
+            "type": "emoji",
+            "emoji": "test"
+          }
+        ]
+      },
+      "ton_wallet_card": {
+        "address": "test",
+        "amount": "10",
+        "stickers": [
+          {
+            "nft": {
+              "address": "test",
+              "index": "1",
+              "name": "test",
+              "description": "test",
+              "attributes": [
+                {
+                  "trait_type": "test",
+                  "value": "test"
+                }
+              ],
+              "collection_address": "test"
+            },
+            "position": {
+              "corner_radius_percentage": 0.0,
+              "height_percentage": 1.0,
+              "rotation_angle": 0.0,
+              "width_percentage": 1.0,
+              "x_percentage": 1.0,
+              "y_percentage": 1.0
+            }
+          }
+        ],
+        "background_nft_address": "test"
       }
     }
   }

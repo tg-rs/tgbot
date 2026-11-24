@@ -1,0 +1,15 @@
+{
+  "http_method": "POST",
+  "url_path": "verifyChat",
+  "req_body": {
+    "json": {
+      "chat_id": 1,
+      "custom_description": "test",
+      "custom_description_parse_mode": "Markdown"
+    }
+  },
+  "rep_body": {
+    "ok": true,
+    "result": true
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "http_method": "GET",
+  "url_path": "getChatShareThemeBackdrops",
+  "rep_body": {
+    "ok": true,
+    "result": {
+      "backdrops": [
+        {
+          "id": 1,
+          "name": "test",
+          "colors": {
+            "center_color": 0,
+            "edge_color": 1,
+            "symbol_color": 2,
+            "text_color": 3
+          }
+        }
+      ]
+    }
+  }
+}

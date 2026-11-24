@@ -196,4 +196,22 @@ async fn execute() {
         ),
     ])
     .await;
+    cx.execute_batch([(
+        "delete-business-account-gift",
+        DeleteBusinessAccountGift::new("cid", "gid"),
+        |x| assert!(x),
+    )])
+    .await;
+    cx.execute_batch([("get-unique-gift", GetUniqueGift::new("name"), |x| {
+        assert_eq!(x.backdrop.colors.center_color, 0);
+        assert_eq!(x.backdrop.name, "test");
+        assert_eq!(x.backdrop.rarity_per_mille, 1);
+        assert_eq!(x.base_name, "test");
+        assert_eq!(x.gift_id, "test");
+        assert_eq!(x.model.name, "test");
+        assert_eq!(x.name, "test");
+        assert_eq!(x.number, 0);
+        assert_eq!(x.symbol.name, "test");
+    })])
+    .await;
 }

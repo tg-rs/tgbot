@@ -95,6 +95,24 @@ async fn execute() {
             assert!(x.profile_background_custom_emoji_id.is_none());
 
             assert_eq!(x.active_usernames.unwrap(), ["test1"]);
+
+            let ChatShareTheme::Emoji {
+                emojis,
+                background_backdrop_id: None,
+            } = x.share_theme.unwrap()
+            else {
+                panic!("Got an unexpected share theme");
+            };
+            assert_eq!(emojis.len(), 2);
+            let EmojiType::CustomEmoji(emoji) = &emojis[0] else {
+                panic!("Got an unexpected emoji type")
+            };
+            assert_eq!(emoji, "test");
+            let EmojiType::Emoji(emoji) = &emojis[1] else {
+                panic!("Got an unexpected emoji type")
+            };
+            assert_eq!(emoji, "test");
+
             assert_eq!(x.username.unwrap(), "test");
 
             assert!(x.description.is_none());
@@ -134,6 +152,20 @@ async fn execute() {
             assert_eq!(rating.rating, 2);
             assert_eq!(rating.current_level_rating, 3);
             assert_eq!(rating.next_level_rating.unwrap(), 4);
+
+            let card = x.ton_wallet_card.unwrap();
+            assert_eq!(card.address, "test");
+            assert_eq!(card.amount, "10");
+            assert_eq!(card.stickers.len(), 1);
+            let sticker = &card.stickers[0];
+            assert_eq!(sticker.nft.address, "test");
+            assert_eq!(sticker.nft.index, "1");
+            assert_eq!(sticker.nft.name, "test");
+            assert_eq!(sticker.nft.description, "test");
+            assert_eq!(sticker.nft.attributes.as_ref().unwrap()[0].trait_type, "test");
+            assert_eq!(sticker.position.height_percentage, 1.0);
+            assert_eq!(sticker.nft.collection_address.as_ref().unwrap(), "test");
+            assert_eq!(card.background_nft_address.unwrap(), "test");
 
             assert!(x.can_set_sticker_set.is_none());
             assert!(x.custom_emoji_sticker_set_name.is_none());
@@ -176,6 +208,17 @@ async fn execute() {
             assert!(x.profile_background_custom_emoji_id.is_none());
 
             assert!(x.active_usernames.is_none());
+
+            let ChatShareTheme::Emoji {
+                emojis,
+                background_backdrop_id: Some(backdrop_id),
+            } = x.share_theme.unwrap()
+            else {
+                panic!("Got an unexpected share theme")
+            };
+            assert_eq!(emojis.len(), 0);
+            assert_eq!(backdrop_id, 1);
+
             assert_eq!(x.username.unwrap(), "test");
 
             assert!(x.description.is_none());
@@ -201,6 +244,7 @@ async fn execute() {
             assert!(x.last_name.is_none());
             assert!(x.personal_chat.is_none());
             assert!(x.rating.is_none());
+            assert!(x.ton_wallet_card.is_none());
 
             assert!(x.can_set_sticker_set.is_none());
             assert!(x.custom_emoji_sticker_set_name.is_none());
@@ -254,6 +298,7 @@ async fn execute() {
             assert_eq!(x.profile_background_custom_emoji_id.unwrap(), "test");
 
             assert!(x.active_usernames.is_none());
+            assert!(x.share_theme.is_none());
             assert!(x.username.is_none());
 
             assert!(x.description.is_none());
@@ -279,6 +324,7 @@ async fn execute() {
             assert!(x.last_name.is_none());
             assert!(x.personal_chat.is_none());
             assert!(x.rating.is_none());
+            assert!(x.ton_wallet_card.is_none());
 
             assert!(x.can_set_sticker_set.unwrap());
             assert_eq!(x.custom_emoji_sticker_set_name.unwrap(), "test");
@@ -343,6 +389,12 @@ async fn execute() {
             assert_eq!(x.profile_background_custom_emoji_id.unwrap(), "test");
 
             assert!(x.active_usernames.is_none());
+
+            let ChatShareTheme::UniqueGift { gift } = x.share_theme.unwrap() else {
+                panic!("Got an unexpected share theme")
+            };
+            assert_eq!(gift.base_name, "test");
+
             assert!(x.username.is_none());
 
             assert_eq!(x.description.unwrap(), "Test");
@@ -368,6 +420,7 @@ async fn execute() {
             assert!(x.last_name.is_none());
             assert!(x.personal_chat.is_none());
             assert!(x.rating.is_none());
+            assert!(x.ton_wallet_card.is_none());
 
             assert!(x.can_set_sticker_set.unwrap());
             assert_eq!(x.custom_emoji_sticker_set_name.unwrap(), "test");
@@ -885,5 +938,16 @@ async fn execute() {
             assert!(x)
         })],
     )
+    .await;
+    cx.execute_batch([("get-chat-share-theme-backdrops", GetChatShareThemeBackdrops, |x| {
+        assert_eq!(x.backdrops.len(), 1);
+        let item = &x.backdrops[0];
+        assert_eq!(item.id, 1);
+        assert_eq!(item.name, "test");
+        assert_eq!(item.colors.center_color, 0);
+        assert_eq!(item.colors.edge_color, 1);
+        assert_eq!(item.colors.symbol_color, 2);
+        assert_eq!(item.colors.text_color, 3);
+    })])
     .await;
 }

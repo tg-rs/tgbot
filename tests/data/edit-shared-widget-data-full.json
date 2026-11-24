@@ -1,0 +1,15 @@
+{
+  "http_method": "POST",
+  "url_path": "editSharedWidgetData",
+  "req_body": {
+    "json": {
+      "cache_time": 5,
+      "public_data": "pub-data",
+      "widget_id": "wid"
+    }
+  },
+  "rep_body": {
+    "ok": true,
+    "result": true
+  }
+}

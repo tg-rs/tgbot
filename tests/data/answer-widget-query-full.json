@@ -1,0 +1,14 @@
+{
+  "http_method": "POST",
+  "url_path": "answerWidgetQuery",
+  "req_body": {
+    "json": {
+      "data": "data",
+      "widget_query_id": "qid"
+    }
+  },
+  "rep_body": {
+    "ok": true,
+    "result": true
+  }
+}

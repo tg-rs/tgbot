@@ -1,0 +1,54 @@
+{
+  "http_method": "POST",
+  "url_path": "getUniqueGift",
+  "req_body": {
+    "json": {
+      "name": "name"
+    }
+  },
+  "rep_body": {
+    "ok": true,
+    "result": {
+      "backdrop": {
+        "colors": {
+          "center_color": 0,
+          "edge_color": 1,
+          "symbol_color": 2,
+          "text_color": 3
+        },
+        "name": "test",
+        "rarity_per_mille": 1
+      },
+      "base_name": "test",
+      "gift_id": "test",
+      "model": {
+        "name": "test",
+        "rarity_per_mille": 1,
+        "sticker": {
+          "file_id": "test",
+          "file_unique_id": "test",
+          "height": 512,
+          "is_animated": false,
+          "is_video": false,
+          "type": "regular",
+          "width": 512
+        }
+      },
+      "name": "test",
+      "number": 0,
+      "symbol": {
+        "name": "test",
+        "rarity_per_mille": 1,
+        "sticker": {
+          "file_id": "test",
+          "file_unique_id": "test",
+          "height": 512,
+          "is_animated": false,
+          "is_video": false,
+          "type": "regular",
+          "width": 512
+        }
+      }
+    }
+  }
+}

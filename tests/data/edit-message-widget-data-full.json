@@ -1,0 +1,15 @@
+{
+  "http_method": "POST",
+  "url_path": "editMessageWidgetData",
+  "req_body": {
+    "json": {
+      "chat_data": "chat-data",
+      "inline_message_id": "id",
+      "public_data": "pub-data"
+    }
+  },
+  "rep_body": {
+    "ok": true,
+    "result": true
+  }
+}

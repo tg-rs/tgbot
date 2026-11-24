@@ -15,7 +15,7 @@ async fn execute() {
             SendLivePhoto::new(1, InputFile::file_id("file-id"), InputFile::file_id("photo-id")),
             |x| {
                 assert_eq!(x.id, 1);
-                if let MessageData::LivePhoto(data) = x.data {
+                if let MessageData::LivePhoto(MessageDataAttachment { data, caption }) = x.data {
                     assert_eq!(data.file_id, "file-id");
                     assert_eq!(data.file_unique_id, "fuid");
                     assert_eq!(data.width, 200);
@@ -23,6 +23,7 @@ async fn execute() {
                     assert_eq!(data.duration, 10);
                     assert!(data.mime_type.is_none());
                     assert!(data.file_size.is_none());
+                    assert!(caption.is_none());
                 } else {
                     panic!("Got an unexpected message data {:?}", x.data);
                 }
@@ -63,7 +64,7 @@ async fn execute() {
             ),
             |x| {
                 assert_eq!(x.id, 1);
-                if let MessageData::LivePhoto(data) = x.data {
+                if let MessageData::LivePhoto(MessageDataAttachment { data, .. }) = x.data {
                     assert_eq!(data.file_id, "file-id");
                     assert_eq!(data.file_unique_id, "fuid");
                     assert_eq!(data.width, 200);

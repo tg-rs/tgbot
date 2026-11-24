@@ -23,7 +23,7 @@ async fn execute() {
                 assert_eq!(x.sender.get_user_id().unwrap(), 1);
                 assert!(x.sender.get_user_username().is_none());
                 assert!(matches!(x.sender, MessageSender::User(_)));
-                if let MessageData::Animation(data) = x.data {
+                if let MessageData::Animation(MessageDataAttachment { data, .. }) = x.data {
                     assert_eq!(data.duration, 20);
                     assert_eq!(data.file_id, "file-id");
                     assert_eq!(data.file_unique_id, "uid");
@@ -66,7 +66,7 @@ async fn execute() {
             .with_thumbnail_url("https://google.com/favicon.ico")
             .with_width(200),
             |x| {
-                if let MessageData::Animation(data) = x.data {
+                if let MessageData::Animation(MessageDataAttachment { data, .. }) = x.data {
                     assert_eq!(data.file_id, "file-id");
                     assert_eq!(data.file_unique_id, "uid");
                     assert_eq!(data.width, 200);
@@ -94,7 +94,7 @@ async fn execute() {
             |x| {
                 assert_eq!(x.id, 1);
                 assert_eq!(x.date, 0);
-                if let MessageData::Animation(data) = x.data {
+                if let MessageData::Animation(MessageDataAttachment { data, .. }) = x.data {
                     assert_eq!(data.file_id, "file-id");
                 } else {
                     panic!("Got an unexpected message data: {:?}", x.data);
@@ -111,7 +111,7 @@ async fn execute() {
             |x| {
                 assert_eq!(x.id, 1);
                 assert_eq!(x.date, 0);
-                if let MessageData::Animation(data) = x.data {
+                if let MessageData::Animation(MessageDataAttachment { data, .. }) = x.data {
                     assert_eq!(data.file_id, "file-id");
                 } else {
                     panic!("Got an unexpected message data: {:?}", x.data);
@@ -128,7 +128,7 @@ async fn execute() {
             |x| {
                 assert_eq!(x.id, 1);
                 assert_eq!(x.date, 0);
-                if let MessageData::Animation(data) = x.data {
+                if let MessageData::Animation(MessageDataAttachment { data, .. }) = x.data {
                     assert_eq!(data.file_id, "file-id");
                 } else {
                     panic!("Got an unexpected message data: {:?}", x.data);

@@ -60,7 +60,7 @@ use crate::types::{
 #[serde(from = "RawMessageData", into = "RawMessageData")]
 pub enum MessageData {
     /// Information about the animation.
-    Animation(Animation),
+    Animation(MessageDataAttachment<Animation>),
     /// Auto-delete timer settings changed.
     AutoDeleteTimerChanged(MessageDataAutoDeleteTimer),
     /// Service message: user boosted the chat.
@@ -138,7 +138,7 @@ pub enum MessageData {
     /// Information about the invoice for a payment.
     Invoice(Invoice),
     /// Information about the live photo.
-    LivePhoto(LivePhoto),
+    LivePhoto(MessageDataAttachment<LivePhoto>),
     /// A member was removed from the group.
     ///
     /// This member may be the bot itself.
@@ -160,7 +160,7 @@ pub enum MessageData {
     /// A chat title was changed to this value.
     NewChatTitle(String),
     /// Message contains paid media; information about the paid media.
-    PaidMedia(PaidMediaInfo),
+    PaidMedia(MessageDataAttachment<PaidMediaInfo>),
     /// A service message about the changed price for paid messages.
     PaidMessagePriceChanged(MessageDataPaidMessagePriceChanged),
     /// Describes a service message about
@@ -237,19 +237,19 @@ pub enum MessageData {
     /// sent by the method `requestWriteAccess`.
     WriteAccessAllowed(MessageDataWriteAccess),
     /// Describes the audio.
-    Audio(MessageDataAudio),
+    Audio(MessageDataAttachment<Audio>),
     /// Describes the document.
-    Document(MessageDataDocument),
+    Document(MessageDataAttachment<Document>),
     /// Available sizes of the photo.
-    Photo(MessageDataPhoto),
+    Photo(MessageDataAttachment<Vec<PhotoSize>>),
     /// The actual UTF-8 text of the message; 0-4096 characters.
     Text(Text),
     /// Describes the video.
-    Video(MessageDataVideo),
+    Video(MessageDataAttachment<Video>),
     /// Describes the voice.
-    Voice(MessageDataVoice),
+    Voice(MessageDataAttachment<Voice>),
     /// Describes the widget.
-    Widget(MessageDataWidget),
+    Widget(MessageDataAttachment<Widget>),
     /// Contains arbitrary data for future variants.
     Unknown(JsonValue),
 }
@@ -262,12 +262,12 @@ pub struct MessageDataAutoDeleteTimer {
     pub time: Integer,
 }
 
-/// Represents an audio message data.
+/// Represents an attachment message data.
 #[derive(Clone, Debug, PartialEq)]
-pub struct MessageDataAudio {
-    /// Audio data.
-    pub data: Audio,
-    /// Audio caption.
+pub struct MessageDataAttachment<T> {
+    /// The attachment.
+    pub data: T,
+    /// Caption of the attachment.
     pub caption: Option<Text>,
 }
 
@@ -290,15 +290,6 @@ pub struct MessageDataChatShared {
     pub title: Option<String>,
     /// Username of the chat, if the username was requested by the bot and available.
     pub username: Option<String>,
-}
-
-/// Represents an document message data.
-#[derive(Clone, Debug, PartialEq)]
-pub struct MessageDataDocument {
-    /// Document data.
-    pub data: Document,
-    /// Document caption.
-    pub caption: Option<Text>,
 }
 
 /// Represents a service message about a new forum topic created in the chat.
@@ -355,15 +346,6 @@ pub struct MessageDataDirectMessagePriceChanged {
     pub direct_message_star_count: Option<Integer>,
 }
 
-/// Represents a list of available sizes of the photo.
-#[derive(Clone, Debug, PartialEq)]
-pub struct MessageDataPhoto {
-    /// Photo sizes.
-    pub data: Vec<PhotoSize>,
-    /// Photo caption.
-    pub caption: Option<Text>,
-}
-
 /// Describes a service message about an option added to a poll.
 #[derive(Clone, Debug)]
 pub struct MessageDataPollOptionAdded {
@@ -410,15 +392,6 @@ pub struct MessageDataUsersShared {
     pub users: Vec<SharedUser>,
 }
 
-/// Represents a video message data.
-#[derive(Clone, Debug, PartialEq)]
-pub struct MessageDataVideo {
-    /// Video data.
-    pub data: Video,
-    /// Video caption.
-    pub caption: Option<Text>,
-}
-
 /// Represents a service message about a video chat ended in the chat.
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub struct MessageDataVideoChatEnded {
@@ -440,24 +413,6 @@ pub struct MessageDataVideoChatScheduled {
     /// Point in time (Unix timestamp) when the video chat
     /// is supposed to be started by a chat administrator.
     pub start_date: Integer,
-}
-
-/// Message is a voice message, information about the file.
-#[derive(Clone, Debug, PartialEq)]
-pub struct MessageDataVoice {
-    /// Voice data.
-    pub data: Voice,
-    /// Voice caption.
-    pub caption: Option<Text>,
-}
-
-/// Message is an HTML widget, information about the widget
-#[derive(Clone, Debug)]
-pub struct MessageDataWidget {
-    /// Widget data.
-    pub data: Widget,
-    /// Widget caption.
-    pub caption: Option<Text>,
 }
 
 /// Represents a service message about a user allowing a bot to write messages
@@ -482,7 +437,6 @@ pub struct MessageDataWriteAccess {
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 enum RawMessageData {
-    Animation(Animation),
     #[serde(rename = "message_auto_delete_timer_changed")]
     AutoDeleteTimerChanged(MessageDataAutoDeleteTimer),
     BoostAdded {
@@ -531,7 +485,6 @@ enum RawMessageData {
     NewChatMembers(Vec<User>),
     NewChatPhoto(Vec<PhotoSize>),
     NewChatTitle(String),
-    PaidMedia(PaidMediaInfo),
     PaidMessagePriceChanged(MessageDataPaidMessagePriceChanged),
     PaidMessagesWaived {},
     PassportData(PassportData),
@@ -573,28 +526,40 @@ enum RawMessageData {
     WebAppData(WebAppData),
     WriteAccessAllowed(MessageDataWriteAccess),
     #[serde(untagged)]
+    Animation {
+        animation: Animation,
+        #[serde(flatten)]
+        caption: Option<RawMessageDataCaption>,
+    },
+    #[serde(untagged)]
     Audio {
         audio: Audio,
-        caption: Option<String>,
-        caption_entities: Option<TextEntities>,
+        #[serde(flatten)]
+        caption: Option<RawMessageDataCaption>,
     },
     #[serde(untagged)]
     Document {
         document: Document,
-        caption: Option<String>,
-        caption_entities: Option<TextEntities>,
+        #[serde(flatten)]
+        caption: Option<RawMessageDataCaption>,
     },
-    // When both photo and a live_photo are provided, the live_photo is ignored.
-    // Using untagged to parse the live_photo first
     #[serde(untagged)]
     LivePhoto {
         live_photo: LivePhoto,
+        #[serde(flatten)]
+        caption: Option<RawMessageDataCaption>,
+    },
+    #[serde(untagged)]
+    PaidMedia {
+        paid_media: PaidMediaInfo,
+        #[serde(flatten)]
+        caption: Option<RawMessageDataCaption>,
     },
     #[serde(untagged)]
     Photo {
         photo: Vec<PhotoSize>,
-        caption: Option<String>,
-        caption_entities: Option<TextEntities>,
+        #[serde(flatten)]
+        caption: Option<RawMessageDataCaption>,
     },
     #[serde(untagged)]
     Text {
@@ -604,20 +569,20 @@ enum RawMessageData {
     #[serde(untagged)]
     Video {
         video: Video,
-        caption: Option<String>,
-        caption_entities: Option<TextEntities>,
+        #[serde(flatten)]
+        caption: Option<RawMessageDataCaption>,
     },
     #[serde(untagged)]
     Voice {
         voice: Voice,
-        caption: Option<String>,
-        caption_entities: Option<TextEntities>,
+        #[serde(flatten)]
+        caption: Option<RawMessageDataCaption>,
     },
     #[serde(untagged)]
     Widget {
         widget: Widget,
-        caption: Option<String>,
-        caption_entities: Option<TextEntities>,
+        #[serde(flatten)]
+        caption: Option<RawMessageDataCaption>,
     },
     #[serde(untagged)]
     Unknown(JsonValue),
@@ -626,7 +591,6 @@ enum RawMessageData {
 impl From<RawMessageData> for MessageData {
     fn from(value: RawMessageData) -> Self {
         match value {
-            RawMessageData::Animation(value) => Self::Animation(value),
             RawMessageData::AutoDeleteTimerChanged(value) => Self::AutoDeleteTimerChanged(value),
             RawMessageData::BoostAdded { boost_count } => Self::BoostAdded(boost_count),
             RawMessageData::ChannelChatCreated(True) => Self::ChannelChatCreated,
@@ -668,7 +632,6 @@ impl From<RawMessageData> for MessageData {
             RawMessageData::NewChatMembers(value) => Self::NewChatMembers(value),
             RawMessageData::NewChatPhoto(value) => Self::NewChatPhoto(value),
             RawMessageData::NewChatTitle(value) => Self::NewChatTitle(value),
-            RawMessageData::PaidMedia(value) => Self::PaidMedia(value),
             RawMessageData::PaidMessagePriceChanged(value) => Self::PaidMessagePriceChanged(value),
             RawMessageData::PaidMessagesWaived {} => Self::PaidMessagesWaived {},
             RawMessageData::PassportData(value) => Self::PassportData(value),
@@ -723,76 +686,42 @@ impl From<RawMessageData> for MessageData {
             RawMessageData::VideoChatStarted {} => Self::VideoChatStarted,
             RawMessageData::WebAppData(value) => Self::WebAppData(value),
             RawMessageData::WriteAccessAllowed(value) => Self::WriteAccessAllowed(value),
-            RawMessageData::Audio {
-                audio,
-                caption,
-                caption_entities,
-            } => Self::Audio(MessageDataAudio {
+            RawMessageData::Animation { animation, caption } => Self::Animation(MessageDataAttachment {
+                data: animation,
+                caption: caption.map(Into::into),
+            }),
+            RawMessageData::Audio { audio, caption } => Self::Audio(MessageDataAttachment {
                 data: audio,
-                caption: caption.map(|data| Text {
-                    data,
-                    entities: caption_entities,
-                }),
+                caption: caption.map(Into::into),
             }),
-            RawMessageData::Document {
-                document,
-                caption,
-                caption_entities,
-            } => Self::Document(MessageDataDocument {
+            RawMessageData::Document { document, caption } => Self::Document(MessageDataAttachment {
                 data: document,
-                caption: caption.map(|data| Text {
-                    data,
-                    entities: caption_entities,
-                }),
+                caption: caption.map(Into::into),
             }),
-            RawMessageData::LivePhoto { live_photo } => Self::LivePhoto(live_photo),
-            RawMessageData::Photo {
-                photo,
-                caption,
-                caption_entities,
-            } => Self::Photo(MessageDataPhoto {
+            RawMessageData::LivePhoto { live_photo, caption } => Self::LivePhoto(MessageDataAttachment {
+                data: live_photo,
+                caption: caption.map(Into::into),
+            }),
+            RawMessageData::PaidMedia { paid_media, caption } => Self::PaidMedia(MessageDataAttachment {
+                data: paid_media,
+                caption: caption.map(Into::into),
+            }),
+            RawMessageData::Photo { photo, caption } => Self::Photo(MessageDataAttachment {
                 data: photo,
-
-                caption: caption.map(|data| Text {
-                    data,
-                    entities: caption_entities,
-                }),
+                caption: caption.map(Into::into),
             }),
             RawMessageData::Text { text: data, entities } => Self::Text(Text { data, entities }),
-            RawMessageData::Video {
-                video,
-                caption,
-                caption_entities,
-            } => Self::Video(MessageDataVideo {
+            RawMessageData::Video { video, caption } => Self::Video(MessageDataAttachment {
                 data: video,
-
-                caption: caption.map(|data| Text {
-                    data,
-                    entities: caption_entities,
-                }),
+                caption: caption.map(Into::into),
             }),
-            RawMessageData::Voice {
-                voice,
-                caption,
-                caption_entities,
-            } => Self::Voice(MessageDataVoice {
+            RawMessageData::Voice { voice, caption } => Self::Voice(MessageDataAttachment {
                 data: voice,
-
-                caption: caption.map(|data| Text {
-                    data,
-                    entities: caption_entities,
-                }),
+                caption: caption.map(Into::into),
             }),
-            RawMessageData::Widget {
-                widget,
-                caption,
-                caption_entities,
-            } => Self::Widget(MessageDataWidget {
+            RawMessageData::Widget { widget, caption } => Self::Widget(MessageDataAttachment {
                 data: widget,
-                caption: caption.map(|data| Text {
-                    data,
-                    entities: caption_entities,
-                }),
+                caption: caption.map(Into::into),
             }),
             RawMessageData::Unknown(value) => Self::Unknown(value),
         }
@@ -802,7 +731,6 @@ impl From<RawMessageData> for MessageData {
 impl From<MessageData> for RawMessageData {
     fn from(value: MessageData) -> Self {
         match value {
-            MessageData::Animation(value) => Self::Animation(value),
             MessageData::AutoDeleteTimerChanged(value) => Self::AutoDeleteTimerChanged(value),
             MessageData::BoostAdded(boost_count) => Self::BoostAdded { boost_count },
             MessageData::ChannelChatCreated => Self::ChannelChatCreated(True),
@@ -844,7 +772,6 @@ impl From<MessageData> for RawMessageData {
             MessageData::NewChatMembers(value) => Self::NewChatMembers(value),
             MessageData::NewChatPhoto(value) => Self::NewChatPhoto(value),
             MessageData::NewChatTitle(value) => Self::NewChatTitle(value),
-            MessageData::PaidMedia(value) => Self::PaidMedia(value),
             MessageData::PaidMessagePriceChanged(value) => Self::PaidMessagePriceChanged(value),
             MessageData::PaidMessagesWaived {} => Self::PaidMessagesWaived {},
             MessageData::PassportData(value) => Self::PassportData(value),
@@ -893,80 +820,71 @@ impl From<MessageData> for RawMessageData {
             MessageData::VideoChatStarted => Self::VideoChatStarted {},
             MessageData::WebAppData(value) => Self::WebAppData(value),
             MessageData::WriteAccessAllowed(value) => Self::WriteAccessAllowed(value),
-            MessageData::Audio(value) => {
-                let audio = value.data;
-                let (caption, caption_entities) = value
-                    .caption
-                    .map(|x| (Some(x.data), x.entities))
-                    .unwrap_or((None, None));
-                Self::Audio {
-                    audio,
-                    caption,
-                    caption_entities,
-                }
-            }
-            MessageData::Document(value) => {
-                let document = value.data;
-                let (caption, caption_entities) = value
-                    .caption
-                    .map(|x| (Some(x.data), x.entities))
-                    .unwrap_or((None, None));
-                Self::Document {
-                    document,
-                    caption,
-                    caption_entities,
-                }
-            }
-            MessageData::LivePhoto(live_photo) => Self::LivePhoto { live_photo },
-            MessageData::Photo(value) => {
-                let photo = value.data;
-                let (caption, caption_entities) = value
-                    .caption
-                    .map(|x| (Some(x.data), x.entities))
-                    .unwrap_or((None, None));
-                Self::Photo {
-                    photo,
-                    caption,
-                    caption_entities,
-                }
-            }
+            MessageData::Animation(value) => Self::Animation {
+                animation: value.data,
+
+                caption: value.caption.map(Into::into),
+            },
+            MessageData::Audio(value) => Self::Audio {
+                audio: value.data,
+                caption: value.caption.map(Into::into),
+            },
+            MessageData::Document(value) => Self::Document {
+                document: value.data,
+                caption: value.caption.map(Into::into),
+            },
+            MessageData::LivePhoto(value) => Self::LivePhoto {
+                live_photo: value.data,
+
+                caption: value.caption.map(Into::into),
+            },
+            MessageData::PaidMedia(value) => Self::PaidMedia {
+                paid_media: value.data,
+                caption: value.caption.map(Into::into),
+            },
+            MessageData::Photo(value) => Self::Photo {
+                photo: value.data,
+                caption: value.caption.map(Into::into),
+            },
             MessageData::Text(Text { data: text, entities }) => Self::Text { text, entities },
-            MessageData::Video(value) => {
-                let video = value.data;
-                let (caption, caption_entities) = value
-                    .caption
-                    .map(|x| (Some(x.data), x.entities))
-                    .unwrap_or((None, None));
-                Self::Video {
-                    video,
-                    caption,
-                    caption_entities,
-                }
-            }
-            MessageData::Voice(value) => {
-                let voice = value.data;
-                let (caption, caption_entities) = value
-                    .caption
-                    .map(|x| (Some(x.data), x.entities))
-                    .unwrap_or((None, None));
-                Self::Voice {
-                    voice,
-                    caption,
-                    caption_entities,
-                }
-            }
-            MessageData::Widget(value) => {
-                let (caption, caption_entities) = value
-                    .caption
-                    .map(|x| (Some(x.data), x.entities))
-                    .unwrap_or((None, None));
-                Self::Widget {
-                    widget: value.data,
-                    caption,
-                    caption_entities,
-                }
-            }
+            MessageData::Video(value) => Self::Video {
+                video: value.data,
+                caption: value.caption.map(Into::into),
+            },
+            MessageData::Voice(value) => Self::Voice {
+                voice: value.data,
+                caption: value.caption.map(Into::into),
+            },
+            MessageData::Widget(value) => Self::Widget {
+                widget: value.data,
+                caption: value.caption.map(Into::into),
+            },
             MessageData::Unknown(value) => Self::Unknown(value),
+        }
+    }
+}
+
+#[serde_with::skip_serializing_none]
+#[derive(Clone, Debug, Deserialize, Serialize)]
+struct RawMessageDataCaption {
+    caption: String,
+    caption_entities: Option<TextEntities>,
+}
+
+impl From<Text> for RawMessageDataCaption {
+    fn from(value: Text) -> Self {
+        Self {
+            caption: value.data,
+            caption_entities: value.entities,
+        }
+    }
+}
+
+impl From<RawMessageDataCaption> for Text {
+    fn from(value: RawMessageDataCaption) -> Self {
+        Self {
+            data: value.caption,
+            entities: value.caption_entities,
         }
     }
 }

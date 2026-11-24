@@ -52,7 +52,7 @@ async fn execute() {
     cx.execute_batch([
         ("send-shared-widget-base", SendSharedWidget::new(1, "wid"), |x| {
             assert_eq!(x.id, 1);
-            let MessageData::Widget(MessageDataWidget { data, caption }) = x.data else {
+            let MessageData::Widget(MessageDataAttachment { data, caption }) = x.data else {
                 panic!("not a widget")
             };
             assert!(caption.is_none());
@@ -83,7 +83,7 @@ async fn execute() {
     cx.execute_batch([
         ("send-widget-base", SendWidget::new(1, "code"), |x| {
             assert_eq!(x.id, 1);
-            let MessageData::Widget(MessageDataWidget { data, caption }) = x.data else {
+            let MessageData::Widget(MessageDataAttachment { data, caption }) = x.data else {
                 panic!("not a widget")
             };
             assert!(caption.is_none());

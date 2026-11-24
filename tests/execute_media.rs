@@ -98,7 +98,7 @@ async fn execute() {
             ),
             |x| {
                 assert_eq!(x.id, 1);
-                if let MessageData::PaidMedia(data) = x.data {
+                if let MessageData::PaidMedia(MessageDataAttachment { data, .. }) = x.data {
                     assert_eq!(data.star_count, 100);
                     assert_eq!(data.paid_media.len(), 1);
                     assert!(matches!(data.paid_media[0], PaidMedia::Photo(_)));
@@ -146,7 +146,7 @@ async fn execute() {
             .with_show_caption_above_media(true),
             |x| {
                 assert_eq!(x.id, 1);
-                if let MessageData::PaidMedia(data) = x.data {
+                if let MessageData::PaidMedia(MessageDataAttachment { data, .. }) = x.data {
                     assert_eq!(data.star_count, 100);
                     assert_eq!(data.paid_media.len(), 4);
                     assert!(matches!(data.paid_media[0], PaidMedia::Photo(_)));

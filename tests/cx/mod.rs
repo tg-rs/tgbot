@@ -391,12 +391,14 @@ fn parse_multipart_field_value(data: String) -> Value {
         let first = chars.next().unwrap();
         let mut is_json = first == '[';
         is_json = is_json || first == '{';
-        is_json = is_json || first == '"';
         is_json = is_json || (first.is_ascii_digit() && chars.all(|x| x.is_ascii_digit()));
-        let data = if is_json { data } else { format!(r#""{data}""#) };
-        serde_json::from_str(&data)
-            .map_err(|err| format!("{err}: {data}"))
-            .unwrap()
+        if is_json {
+            serde_json::from_str(&data)
+                .map_err(|err| format!("{err}: {data}"))
+                .unwrap()
+        } else {
+            Value::String(data)
+        }
     }
 }
 

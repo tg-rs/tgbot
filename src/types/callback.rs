@@ -12,7 +12,7 @@ use crate::{
 /// the field message will be present,
 /// unless the field `inline_message_id` is used
 /// instead as specified by the parameter `callback_query_mode`
-/// of the method [`crate::types::setBotSettings`].
+/// of the method [`crate::types::SetBotSettings`].
 ///
 /// If the button belongs to a message sent via the bot (in inline mode),
 /// the field `inline_message_id` will be present.

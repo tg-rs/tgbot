@@ -25,7 +25,7 @@ pub enum ChatShareTheme {
     /// The theme based on a unique gift owned by the user or the chat.
     UniqueGift {
         /// The gift.
-        gift: UniqueGift,
+        gift: Box<UniqueGift>,
     },
 }
 

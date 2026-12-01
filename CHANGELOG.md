@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.49.0 (01.12.2026)
+
+- Added Bot API 10.4 support.
+- Added Bot API 10.5 support.
+- Fixed missing captions in message data for animation, live photo and paid media.
+
 ## 0.48.1 (25.09.2026)
 
 - Fixed multipart file uploading.

@@ -28,8 +28,6 @@ async fn execute() {
         ("get-bot-base", GetBot, |x| {
             assert_eq!(x.id, 1);
             assert_eq!(x.first_name, "Test");
-            assert!(x.last_name.is_none());
-            assert_eq!(x.username, "test");
             assert!(x.can_join_groups);
             assert!(x.can_read_all_group_messages);
             assert!(x.supports_guest_queries);
@@ -37,15 +35,18 @@ async fn execute() {
             assert!(x.can_connect_to_business);
             assert!(x.has_main_web_app);
             assert!(x.has_topics_enabled);
+            assert!(!x.has_topic_sidebar);
+            assert!(!x.needs_inline_query_location);
             assert!(x.allows_users_to_create_topics);
             assert!(x.can_manage_bots);
             assert!(x.supports_join_request_queries);
+            assert!(x.active_usernames.is_none());
+            assert!(x.inline_query_placeholder.is_none());
+            assert!(x.username.is_none());
         }),
         ("get-bot-all", GetBot, |x| {
             assert_eq!(x.id, 1);
             assert_eq!(x.first_name, "Test");
-            assert_eq!(x.last_name.unwrap(), "Test");
-            assert_eq!(x.username, "test");
             assert!(x.can_join_groups);
             assert!(x.can_read_all_group_messages);
             assert!(x.supports_guest_queries);
@@ -53,9 +54,14 @@ async fn execute() {
             assert!(x.can_connect_to_business);
             assert!(x.has_main_web_app);
             assert!(x.has_topics_enabled);
+            assert!(!x.has_topic_sidebar);
+            assert!(!x.needs_inline_query_location);
             assert!(x.allows_users_to_create_topics);
             assert!(x.can_manage_bots);
             assert!(x.supports_join_request_queries);
+            assert_eq!(x.active_usernames, Some(vec![String::from("test")]));
+            assert_eq!(x.inline_query_placeholder, Some(String::from("test")));
+            assert_eq!(x.username, Some(String::from("test")));
         }),
     ])
     .await;
@@ -305,6 +311,31 @@ async fn execute() {
         ))),
         |x| assert!(x),
     )])
+    .await;
+
+    cx.execute_batch([
+        ("set-bot-settings-base", SetBotSettings::default(), |x| assert!(x)),
+        (
+            "set-bot-settings-all",
+            SetBotSettings::default()
+                .with_allows_users_to_create_topics(true)
+                .with_callback_query_mode(CallbackQueryMode::Auto)
+                .with_can_communicate_with_bots(true)
+                .with_can_connect_to_business(true)
+                .with_can_join_groups(true)
+                .with_can_manage_bots(true)
+                .with_can_read_all_group_messages(true)
+                .with_has_topic_sidebar(true)
+                .with_has_topics_enabled(true)
+                .with_inline_feedback_share_denominator(100)
+                .with_inline_query_placeholder("test")
+                .with_needs_inline_query_location(true)
+                .with_supports_guest_queries(true)
+                .with_supports_inline_queries(true)
+                .with_supports_join_request_queries(true),
+            |x| assert!(x),
+        ),
+    ])
     .await;
 
     cx.execute_batch([

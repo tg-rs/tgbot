@@ -1,0 +1,27 @@
+{
+  "http_method": "POST",
+  "url_path": "setMySettings",
+  "req_body": {
+    "json": {
+      "allows_users_to_create_topics": true,
+      "callback_query_mode": "auto",
+      "can_communicate_with_bots": true,
+      "can_connect_to_business": true,
+      "can_join_groups": true,
+      "can_manage_bots": true,
+      "can_read_all_group_messages": true,
+      "has_topic_sidebar": true,
+      "has_topics_enabled": true,
+      "inline_feedback_share_denominator": 100,
+      "inline_query_placeholder": "test",
+      "needs_inline_query_location": true,
+      "supports_guest_queries": true,
+      "supports_inline_queries": true,
+      "supports_join_request_queries": true
+    }
+  },
+  "rep_body": {
+    "ok": true,
+    "result": true
+  }
+}

@@ -198,7 +198,7 @@ pub struct RichBlockDocument {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RichBlockExpandableBlockQuotation {
     /// Content of the block.
-    pub text: RichText,
+    pub blocks: Vec<RichBlock>,
     /// Credit of the block.
     pub credit: Option<RichText>,
 }

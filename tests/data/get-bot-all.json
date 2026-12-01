@@ -6,18 +6,23 @@
     "result": {
       "id": 1,
       "first_name": "Test",
-      "last_name": "Test",
-      "username": "test",
-      "can_join_groups": true,
-      "can_read_all_group_messages": true,
-      "supports_guest_queries": true,
-      "supports_inline_queries": true,
+      "allows_users_to_create_topics": true,
       "can_connect_to_business": true,
+      "can_join_groups": true,
+      "can_manage_bots": true,
+      "can_read_all_group_messages": true,
       "has_main_web_app": true,
       "has_topics_enabled": true,
-      "allows_users_to_create_topics": true,
-      "can_manage_bots": true,
-      "supports_join_request_queries": true
+      "has_topic_sidebar": false,
+      "needs_inline_query_location": false,
+      "supports_guest_queries": true,
+      "supports_inline_queries": true,
+      "supports_join_request_queries": true,
+      "active_usernames": [
+        "test"
+      ],
+      "inline_query_placeholder": "test",
+      "username": "test"
     }
   }
 }

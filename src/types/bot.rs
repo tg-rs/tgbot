@@ -4,7 +4,16 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     api::{Form, Method, Payload, PayloadError, WriteForm},
-    types::{ChatAdministratorRights, ChatId, InputProfilePhoto, InputProfilePhotoData, Integer, StarAmount, User},
+    types::{
+        CallbackQueryMode,
+        ChatAdministratorRights,
+        ChatId,
+        InputProfilePhoto,
+        InputProfilePhotoData,
+        Integer,
+        StarAmount,
+        User,
+    },
 };
 
 /// Represents information about a bot returned in [`GetBot`].
@@ -15,8 +24,6 @@ pub struct Bot {
     pub first_name: String,
     /// The unique identifier for the bot.
     pub id: Integer,
-    /// The username of the bot.
-    pub username: String,
     /// Whether the bot allows users to create and delete topics in private chats.
     pub allows_users_to_create_topics: bool,
     /// Whether the bot can be connected to a Telegram Business account to receive its messages.
@@ -31,14 +38,24 @@ pub struct Bot {
     pub has_main_web_app: bool,
     /// Indicates whether the bot has forum topic mode enabled in private chats.
     pub has_topics_enabled: bool,
-    /// The last name of the bot.
-    pub last_name: Option<String>,
+    /// Indicates whether topics in private chats with the bot are shown in a sidebar.
+    pub has_topic_sidebar: bool,
+    /// True, if the bot requests the location of the user with every inline query
+    pub needs_inline_query_location: bool,
     /// Indicates whether the bot supports guest queries from chats it is not a member of.
     pub supports_guest_queries: bool,
     /// Indicates whether the bot supports inline queries.
     pub supports_inline_queries: bool,
     /// Indicates whether the bot supports join request queries and can be assigned to process them.
     pub supports_join_request_queries: bool,
+    /// The list of all active usernames of the bot.
+    pub active_usernames: Option<Vec<String>>,
+    /// Placeholder for inline queries,
+    /// which is shown in the input field after the bot's username;
+    /// omitted if the default placeholder is used.
+    pub inline_query_placeholder: Option<String>,
+    /// The username of the bot.
+    pub username: Option<String>,
 }
 
 /// Represents the access settings of a bot.
@@ -873,6 +890,207 @@ impl Method for SetBotProfilePhoto {
 #[derive(Debug, Default, Serialize)]
 struct SetBotProfilePhotoParameters {
     photo: Option<InputProfilePhotoData>,
+}
+
+/// Changes the settings of the bot.
+///
+/// Settings that aren't specified remain unchanged.
+#[serde_with::skip_serializing_none]
+#[derive(Clone, Debug, Default, Serialize)]
+pub struct SetBotSettings {
+    allows_users_to_create_topics: Option<bool>,
+    callback_query_mode: Option<CallbackQueryMode>,
+    can_communicate_with_bots: Option<bool>,
+    can_connect_to_business: Option<bool>,
+    can_join_groups: Option<bool>,
+    can_manage_bots: Option<bool>,
+    can_read_all_group_messages: Option<bool>,
+    has_topic_sidebar: Option<bool>,
+    has_topics_enabled: Option<bool>,
+    inline_feedback_share_denominator: Option<Integer>,
+    inline_query_placeholder: Option<String>,
+    needs_inline_query_location: Option<bool>,
+    supports_guest_queries: Option<bool>,
+    supports_inline_queries: Option<bool>,
+    supports_join_request_queries: Option<bool>,
+}
+
+impl SetBotSettings {
+    /// Sets a new value for the `allows_users_to_create_topics` flag.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Whether to allow users to
+    ///   create and delete topics in private chats with the bot.
+    pub fn with_allows_users_to_create_topics(mut self, value: bool) -> Self {
+        self.allows_users_to_create_topics = Some(value);
+        self
+    }
+
+    /// Sets a new callback query mode.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Mode in which the bot receives callback queries
+    ///   from buttons in messages sent by the bot.
+    pub fn with_callback_query_mode(mut self, value: CallbackQueryMode) -> Self {
+        self.callback_query_mode = Some(value);
+        self
+    }
+
+    /// Sets a new value for the `can_communicate_with_bots` flag.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Whether to allow the bot to communicate
+    ///   with other bots in groups, private chats,
+    ///   and through business accounts.
+    pub fn with_can_communicate_with_bots(mut self, value: bool) -> Self {
+        self.can_communicate_with_bots = Some(value);
+        self
+    }
+
+    /// Sets a new value for the `can_connect_to_business` flag.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Whether to allow connecting the bot to user accounts to manage them.
+    pub fn with_can_connect_to_business(mut self, value: bool) -> Self {
+        self.can_connect_to_business = Some(value);
+        self
+    }
+
+    /// Sets a new value for the `can_join_groups` flag.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Whether to allow adding the bot to groups.
+    pub fn with_can_join_groups(mut self, value: bool) -> Self {
+        self.can_join_groups = Some(value);
+        self
+    }
+
+    /// Sets a new value for the `can_manage_bots` flag.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Whether to allow creating other bots that will be controlled by the bot.
+    pub fn with_can_manage_bots(mut self, value: bool) -> Self {
+        self.can_manage_bots = Some(value);
+        self
+    }
+
+    /// Sets a new value for the `can_read_all_group_messages` flag.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Whether to disable privacy mode for the bot.
+    pub fn with_can_read_all_group_messages(mut self, value: bool) -> Self {
+        self.can_read_all_group_messages = Some(value);
+        self
+    }
+
+    /// Sets a new value for the `has_topic_sidebar` flag.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Whether to show topics in private chats with the bot in a sidebar.
+    pub fn with_has_topic_sidebar(mut self, value: bool) -> Self {
+        self.has_topic_sidebar = Some(value);
+        self
+    }
+
+    /// Sets a new value for the `has_topics_enabled` flag.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Whether to enable forum topic mode in private chats with the bot.
+    pub fn with_has_topics_enabled(mut self, value: bool) -> Self {
+        self.has_topics_enabled = Some(value);
+        self
+    }
+
+    /// Sets a new inline feedback share denominator.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Denominator of the share of chosen inline results
+    ///   received by the bot.
+    ///
+    /// The bot receives 1 out of `inline_feedback_share_denominator` chosen results.
+    ///
+    /// Must be one of 1, 10, 100, or 1000.
+    ///
+    /// Pass 0 to stop receiving chosen inline results.
+    pub fn with_inline_feedback_share_denominator(mut self, value: Integer) -> Self {
+        self.inline_feedback_share_denominator = Some(value);
+        self
+    }
+
+    /// Sets a new inline query placeholder.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - New placeholder for inline queries,
+    ///   which is shown in the input field after the bot's username.
+    ///
+    /// Pass an empty string to use the default placeholder.
+    pub fn with_inline_query_placeholder<T>(mut self, value: T) -> Self
+    where
+        T: Into<String>,
+    {
+        self.inline_query_placeholder = Some(value.into());
+        self
+    }
+
+    /// Sets a new value for the `needs_inline_query_location` flag.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Whether to request the location of the user with every
+    ///   inline query to the bot.
+    pub fn with_needs_inline_query_location(mut self, value: bool) -> Self {
+        self.needs_inline_query_location = Some(value);
+        self
+    }
+
+    /// Sets a new value for the `supports_guest_queries` flag.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Whether to allow guest queries to the bot from chats it isn't a member of.
+    pub fn with_supports_guest_queries(mut self, value: bool) -> Self {
+        self.supports_guest_queries = Some(value);
+        self
+    }
+
+    /// Sets a new value for the `supports_inline_queries` flag.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Whether to enable inline mode for the bot.
+    pub fn with_supports_inline_queries(mut self, value: bool) -> Self {
+        self.supports_inline_queries = Some(value);
+        self
+    }
+
+    /// Sets a new value for the `supports_join_request_queries` flag.
+    ///
+    /// # Arguments
+    ///
+    /// * `value` - Whether to allow assigning the bot to process join request queries.
+    pub fn with_supports_join_request_queries(mut self, value: bool) -> Self {
+        self.supports_join_request_queries = Some(value);
+        self
+    }
+}
+
+impl Method for SetBotSettings {
+    type Response = bool;
+
+    fn into_payload(self) -> Result<Payload, PayloadError> {
+        Payload::json("setMySettings", self)
+    }
 }
 
 /// Changes the short description of a bot, which is shown on the bot profile page

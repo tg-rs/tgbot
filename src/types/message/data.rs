@@ -428,6 +428,13 @@ pub struct MessageDataWriteAccess {
     /// Indicates whether access was granted after the user accepted an explicit request
     /// from a Web App sent by the method `requestWriteAccess`.
     pub from_request: Option<bool>,
+    /// The owner of the bot,
+    /// if the access was granted when the owner invited the user
+    /// to the private chat with the bot.
+    ///
+    /// Bot owners can invite up to 10 users at once by pressing the link
+    /// `https://t.me/botinvite/<bot_username>`.
+    pub inviter: Option<User>,
     /// Name of the Web App,
     /// if the access was granted when the Web App was launched from a link.
     pub web_app_name: Option<String>,

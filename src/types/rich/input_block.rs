@@ -250,19 +250,14 @@ impl InputRichBlock {
     ///
     /// * `text` - Content of the block.
     /// * `credit` - Credit of the block.
-    pub fn expandable_block_quotation<A, B>(text: A, credit: Option<B>) -> Self
+    pub fn expandable_block_quotation<A, B>(blocks: A, credit: Option<B>) -> Self
     where
-        A: Into<RichText>,
+        A: IntoIterator<Item = InputRichBlock>,
         B: Into<RichText>,
     {
-        Self::new(InputRichBlockData {
-            data_type: InputRichBlockDataType::ExpandableBlockquote,
-            parameters: InputRichBlockParameters {
-                text: Some(text.into()),
-                credit: credit.map(Into::into),
-                ..Default::default()
-            },
-        })
+        let mut result = Self::from_blocks(InputRichBlockDataType::ExpandableBlockquote, blocks);
+        result.data.parameters.credit = credit.map(Into::into);
+        result
     }
 
     /// Creates a new `InputRichBlock`.

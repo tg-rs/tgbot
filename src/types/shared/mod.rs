@@ -30,6 +30,25 @@ pub struct AreaPosition {
     pub y_percentage: Float,
 }
 
+/// Mode in which the bot receives callback queries
+/// from buttons in messages sent by the bot.
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CallbackQueryMode {
+    /// The field `inline_message_id` is used
+    /// instead of the field `message`
+    /// if the message is inaccessible to the bot;
+    /// the field message can still contain
+    /// an inaccessible message if the message has just been deleted
+    Auto,
+    /// The field `message` is always used
+    /// and contains an `InaccessibleMessage`
+    /// if the message is inaccessible to the bot.
+    Default,
+    /// The field `inline_message_id` is always used instead of the field message.
+    Inline,
+}
+
 /// Describes an emoji.
 #[derive(Clone, Debug, Deserialize, PartialEq, PartialOrd, Serialize)]
 #[serde(from = "RawEmojiType", into = "RawEmojiType")]

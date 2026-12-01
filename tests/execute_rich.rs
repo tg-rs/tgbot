@@ -229,8 +229,8 @@ async fn execute() {
                         ))],
                         Some(RichBlockButtonsAlignment::Left),
                     ),
-                    InputRichBlock::expandable_block_quotation("test", None::<&str>),
-                    InputRichBlock::expandable_block_quotation("test", Some("credit")),
+                    InputRichBlock::expandable_block_quotation([InputRichBlock::paragraph("test")], None::<&str>),
+                    InputRichBlock::expandable_block_quotation([InputRichBlock::paragraph("test")], Some("credit")),
                     InputRichBlock::document(InputFile::file_id("test"), None::<&str>),
                     InputRichBlock::paragraph(RichText::ton_address("test", "addr")),
                 ]),
@@ -376,12 +376,12 @@ async fn execute() {
                     let RichBlock::ExpandableBlockQuotation(ebq) = &data.blocks[28] else {
                         panic!("not an expandable block quotation")
                     };
-                    assert!(matches!(ebq.text, RichText::PlainText(_)));
+                    assert!(matches!(ebq.blocks[0], RichBlock::Paragraph(_)));
                     assert!(ebq.credit.is_none());
                     let RichBlock::ExpandableBlockQuotation(ebq) = &data.blocks[29] else {
                         panic!("not an expandable block quotation")
                     };
-                    assert!(matches!(ebq.text, RichText::PlainText(_)));
+                    assert!(matches!(ebq.blocks[0], RichBlock::Paragraph(_)));
                     assert!(ebq.credit.is_some());
                     let RichBlock::Document(document) = &data.blocks[30] else {
                         panic!("not a document")

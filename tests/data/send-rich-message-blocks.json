@@ -463,11 +463,21 @@
           },
           {
             "type": "expandable_blockquote",
-            "text": "test"
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "test"
+              }
+            ]
           },
           {
             "type": "expandable_blockquote",
-            "text": "test",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "test"
+              }
+            ],
             "credit": "credit"
           },
           {
@@ -981,11 +991,21 @@
           },
           {
             "type": "expandable_blockquote",
-            "text": "test"
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "test"
+              }
+            ]
           },
           {
             "type": "expandable_blockquote",
-            "text": "test",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "test"
+              }
+            ],
             "credit": "credit"
           },
           {
